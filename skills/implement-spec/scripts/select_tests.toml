@@ -1,0 +1,42 @@
+# select_tests.py config for your app. Globs are repo-relative; `**` spans folders, `*` stays in one.
+# Test globs under backend/ become pytest ids (relative to backend/); under web/ or packages/ vitest ids.
+
+# A change here makes that side run its whole suite (what gates runs today).
+[full]
+backend = ["backend/pyproject.toml", "backend/uv.lock", "backend/tests/conftest.py", "backend/alembic.ini",
+           "backend/tests/support/databases.py"]
+web = ["package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "patches/**",
+       "web/package.json", "web/vitest.config.ts", "web/vite.config.ts", "web/tsconfig.json",
+       "packages/blocks/package.json", "packages/blocks/vitest.config.ts", "packages/blocks/tsconfig.json"]
+
+# Files read by path that the import graph cannot see.
+[[edge]]
+glob = "backend/skills/**"
+tests = ["backend/tests/unit/ai/skills/**", "backend/tests/laws/**"]
+reason = "skills are seeded and read by path"
+
+[[edge]]
+glob = "docs/api/**"
+tests = ["web/app/lib/input-limits.test.ts", "web/app/lib/collection.drift.test.ts",
+         "web/app/lib/api/events.drift.test.ts", "backend/tests/contract/**", "backend/tests/laws/test_api_surface.py"]
+reason = "the frozen API contract, read with readFileSync by the drift tests"
+
+[[edge]]
+glob = "backend/app/db/migrations/**"
+tests = ["backend/tests/integration/db/test_migrations.py", "backend/tests/integration/db/test_schema.py",
+         "backend/tests/integration/db/test_schema_drift.py"]
+reason = "a migration runs in alembic, outside any test's trace"
+
+[[edge]]
+glob = "backend/evals/datasets/**"
+tests = ["backend/tests/unit/evals/**", "backend/tests/laws/test_law_no_dataset_phrases_in_prompts.py"]
+tier = "may"
+reason = "eval datasets are data, read by path"
+
+# Changed files that need no test: they are never reported as unmapped.
+[ignore]
+globs = ["**/*.md", "docs/**", ".github/**", "sandbox/**", "deploy/**", "backend/deploy/**", "LICENSE",
+         "**/.gitignore", "**/.dockerignore", "**/Dockerfile", "**/*.dockerignore", "version.txt",
+         ".release-please-manifest.json", "release-please-config.json", ".pre-commit-config.yaml", "justfile",
+         "web/e2e/**", "web/playwright.config.ts", "web/public/**", "**/.env.example", "backend/locustfile.py",
+         "**/.oxlintrc.json", "**/.oxfmtrc.json"]
