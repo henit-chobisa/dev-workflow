@@ -1,0 +1,31 @@
+id: "kandev-plugin-editor-nav"
+api_version: 1
+version: "0.1.0"
+display_name: "Editor back"
+description: "Back and previous-file arrows in the file editor's tab bar, beside split and maximise. Back returns to where you jumped from, even in the same file."
+author: "henit-chobisa"
+categories: ["tools"]
+min_kandev_version: "0.99.0"
+
+runtime:
+  type: binary
+  executables:
+    linux-amd64: "server/plugin-linux-amd64"
+    linux-arm64: "server/plugin-linux-arm64"
+    darwin-amd64: "server/plugin-darwin-amd64"
+    darwin-arm64: "server/plugin-darwin-arm64"
+    windows-amd64: "server/plugin-windows-amd64.exe"
+
+capabilities: {}
+
+ui:
+  bundle: "/ui/bundle.js"
+  keybindings:
+    - id: "back"
+      default: "ctrl+minus"
+      description: "Back to where you jumped from"
+      allow_in_editor: true
+    - id: "previous-file"
+      default: "ctrl+bracketleft"
+      description: "Back to the previous file"
+      allow_in_editor: true

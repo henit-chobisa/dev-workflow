@@ -1,0 +1,435 @@
+/* Home board: restyle of Kandev Home (desktop, light). Keyed on Kandev's stable
+ * data-testid / data-* hooks. Every rule is scoped to the workflow sections or the
+ * desktop board so mobile and other pages are untouched. Removing the plugin removes
+ * this file and the stock look returns. */
+
+/* ---------------------------------------------------------------- tokens */
+[data-testid^="workflow-lane-"] {
+  --kb-ink: #1d1d1b;
+  --kb-ink-2: #44443f;
+  --kb-ink-3: #55554f;
+  --kb-muted: #6b6b66;
+  --kb-border: #e4e4df;
+  --kb-dash: #d6d6d0;
+  --kb-band: #ededea;
+  --kb-chip: #f0f0ec;
+  --kb-mono: "Geist Mono", var(--font-geist-mono, var(--font-mono, ui-monospace)), monospace;
+}
+
+/* ------------------------------------------------- workflow header (style B) */
+[data-testid^="workflow-lane-"] [data-testid="swimlane-header"] {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  width: auto !important;
+  margin: 11px 10px 8px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--kb-band);
+}
+/* flatten the two side groups so the band reads: handle, fold + name + count, multi-select, ... attention, columns */
+[data-testid="swimlane-header"] > div {
+  display: contents;
+}
+[data-testid="swimlane-header"] [data-testid="swimlane-drag-handle"] {
+  order: 0;
+}
+[data-testid="swimlane-header"] > button {
+  order: 1;
+}
+[data-testid="swimlane-header"] [data-testid="multi-select-toggle"] {
+  order: 2;
+  margin-left: 5px;
+  font-size: 11px;
+  color: var(--kb-ink-2);
+}
+/* the dashed rules go; the first one stays as the flexible spacer */
+[data-testid="swimlane-header"] .border-dashed {
+  border: 0 !important;
+}
+[data-testid="swimlane-header"] > div:first-child > .border-dashed {
+  order: 3;
+  flex: 1;
+}
+[data-testid="swimlane-header"] > div:nth-child(3) > .border-dashed {
+  display: none;
+}
+[data-testid="swimlane-header"] .kb-attn {
+  order: 4;
+  font-size: 11px;
+  white-space: nowrap;
+}
+[data-testid="swimlane-header"] .kb-attn[data-tone="needs"] {
+  color: #8a4300;
+}
+[data-testid="swimlane-header"] .kb-attn[data-tone="working"] {
+  color: #1f4fa8;
+}
+[data-testid="swimlane-header"] [data-testid^="columns-menu-"] {
+  order: 5;
+  opacity: 0.6;
+}
+/* fold arrow + name + white count badge */
+[data-testid="swimlane-header"] > button > [data-slot="badge"] {
+  height: auto;
+  gap: 8px;
+  padding: 2px 0;
+  min-height: 26px;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--kb-ink);
+}
+[data-testid="swimlane-header"] > button > [data-slot="badge"] > svg {
+  width: 10px;
+  height: 10px;
+  color: var(--kb-ink-3);
+}
+[data-testid="swimlane-header"] > button > [data-slot="badge"] > span {
+  padding: 0 6px;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--kb-ink-2);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+/* ------------------------------------------------------------------- lanes */
+/* Lanes grow to fit their cards. Kandev sizes the lane from its own estimate of card
+   height and clips the rest behind a short inner scroll; the plugin's cards differ from
+   stock, so the estimate can fall short. Height follows content instead, the card list
+   never scrolls, and the horizontal bar sits under the tallest lane. */
+[data-testid^="workflow-lane-"] [data-testid="desktop-kanban-layout"],
+[data-testid^="workflow-lane-"] [data-testid="desktop-kanban-scroll-window"],
+[data-testid^="workflow-lane-"] [data-testid="desktop-kanban-scroll-window"] > div,
+[data-testid="desktop-kanban-lane-grid"],
+[data-testid="desktop-kanban-lane-grid"] > [data-kanban-step-id],
+[data-testid="desktop-kanban-lane-grid"] > [data-kanban-step-id] > div,
+[data-testid="desktop-kanban-lane-grid"] [data-testid^="kanban-column-"]:not([data-testid="kanban-column-scroll"]) {
+  height: auto !important;
+}
+[data-testid="desktop-kanban-lane-grid"] [data-testid="kanban-column-scroll"] {
+  overflow-y: visible !important;
+  flex: none !important;
+}
+[data-testid^="workflow-lane-"] [data-testid="desktop-kanban-scroll-window"] > div {
+  width: max-content !important;
+  min-width: 100%;
+}
+[data-testid="desktop-kanban-lane-grid"] {
+  display: flex !important;
+  align-items: stretch;
+  gap: 10px !important;
+  width: max-content !important;
+  min-width: 100%;
+  box-sizing: border-box;
+  padding: 0 16px;
+}
+[data-testid="desktop-kanban-lane-grid"] > [data-kanban-step-id] {
+  flex: none;
+  width: 280px;
+}
+[data-testid="desktop-kanban-lane-grid"] [data-testid^="kanban-column-"]:not([data-testid="kanban-column-scroll"]) {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  min-height: 0 !important;
+}
+/* lanes stretch to the tallest lane so the whole column is a drop target;
+   the card list keeps its own height so the drop slot sits under the last card */
+[data-testid="desktop-kanban-lane-grid"] [data-testid^="kanban-column-"]:not([data-testid="kanban-column-scroll"]) > div:has(> [data-testid="kanban-column-scroll"]) {
+  flex: 0 1 auto;
+}
+/* lane header: dot, name, plain count */
+[data-testid="desktop-kanban-lane-grid"] [data-testid^="kanban-column-"]:not([data-testid="kanban-column-scroll"]) > div:first-child {
+  order: -1;
+  min-height: 22px;
+  margin: 0 0 6px;
+  padding: 3px 3px 2px;
+  border: 0;
+}
+[data-testid="desktop-kanban-lane-grid"] [data-testid^="kanban-column-"]:not([data-testid="kanban-column-scroll"]) > div:first-child > div {
+  gap: 6px;
+}
+[data-testid="desktop-kanban-lane-grid"] [data-testid^="kanban-column-"]:not([data-testid="kanban-column-scroll"]) > div:first-child .rounded-full {
+  width: 8px;
+  height: 8px;
+  background: #8a8a84 !important;
+}
+[data-kb-last] [data-testid^="kanban-column-"]:not([data-testid="kanban-column-scroll"]) > div:first-child .rounded-full {
+  background: #2e8b4e !important;
+}
+html:root:not(.dark) [data-testid="desktop-kanban-lane-grid"] [data-testid^="kanban-column-"]:not([data-testid="kanban-column-scroll"]) > div:first-child h2 {
+  font-size: 12px !important;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--kb-ink);
+}
+html:root:not(.dark) [data-testid="desktop-kanban-lane-grid"] [data-testid^="kanban-column-"]:not([data-testid="kanban-column-scroll"]) > div:first-child [data-slot="badge"] {
+  height: auto;
+  padding: 0 !important;
+  border: 0;
+  background: transparent;
+  font-size: 11px !important;
+  font-weight: 400;
+  color: var(--kb-muted);
+}
+/* empty lane: a dashed "Nothing here" box */
+[data-kb-empty] [data-testid^="kanban-column-"]:not([data-testid="kanban-column-scroll"])::before {
+  content: "Nothing here";
+  display: block;
+  border: 1px dashed var(--kb-dash);
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 11px;
+  color: var(--kb-muted);
+}
+
+/* drag: the hovered lane opens a slot at its end, where Kandev drops the card */
+@keyframes kb-slot-open {
+  from { height: 0; opacity: 0; margin-top: 0; }
+  to { height: 76px; opacity: 1; margin-top: 2px; }
+}
+[data-testid="desktop-kanban-lane-grid"] [data-testid^="kanban-column-"].bg-primary\/5:not([data-testid="kanban-column-scroll"])::after {
+  content: "";
+  display: block;
+  flex: none;
+  height: 76px;
+  margin: 2px 4px 0;
+  box-sizing: border-box;
+  border: 1.5px dashed var(--kb-active, #284b63);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--kb-active, #284b63) 6%, transparent);
+  animation: kb-slot-open 140ms ease-out;
+}
+[data-kb-empty] [data-testid^="kanban-column-"].bg-primary\/5:not([data-testid="kanban-column-scroll"])::before {
+  display: none;
+}
+/* koala-theme paints the hovered lane solid #d0d4dd; keep it a light wash */
+html:root:not(.dark) [data-testid="desktop-kanban-lane-grid"] [data-testid^="kanban-column-"].bg-primary\/5:not([data-testid="kanban-column-scroll"]) {
+  background: color-mix(in srgb, var(--kb-active, #284b63) 4%, transparent) !important;
+  border-radius: 8px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--kb-active, #284b63) 4%, transparent);
+}
+/* the card being dragged stays put as an empty dashed outline (Kandev moves it
+   with the pointer under the drag preview, which leaves a blank hole) */
+html:root:not(.dark) [data-testid="desktop-kanban-layout"] [data-kanban-card][data-slot="card"].opacity-50 {
+  transform: none !important;
+  opacity: 1 !important;
+  background: transparent !important;
+  border: 1.5px dashed var(--kb-line-hover, #c8c5bf) !important;
+  box-shadow: none !important;
+}
+[data-testid="desktop-kanban-layout"] [data-kanban-card].opacity-50 > * {
+  visibility: hidden;
+}
+/* the drag preview: lifted, card radius */
+[data-slot="card"].cursor-grabbing.pointer-events-none {
+  border-radius: 6px !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+  transform: rotate(1.5deg);
+}
+
+/* -------------------------------------------------------------- scroll bar */
+[data-testid="desktop-kanban-scroll-window"] {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+[data-testid="desktop-kanban-scroll-window"]:hover {
+  scrollbar-color: #d0d0ca transparent;
+}
+[data-testid="desktop-kanban-scroll-window"]::-webkit-scrollbar {
+  height: 6px;
+}
+[data-testid="desktop-kanban-scroll-window"]::-webkit-scrollbar-track {
+  background: transparent;
+}
+[data-testid="desktop-kanban-scroll-window"]::-webkit-scrollbar-thumb {
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+}
+[data-testid="desktop-kanban-scroll-window"]:hover::-webkit-scrollbar-thumb {
+  background: #d0d0ca;
+}
+
+/* ------------------------------------------------------------------- cards */
+.kb-slot {
+  display: none;
+}
+[data-testid="desktop-kanban-layout"] .kb-slot {
+  display: contents;
+}
+html:root:not(.dark) [data-testid="desktop-kanban-layout"] [data-kanban-card] {
+  max-height: none;
+  background: #fff;
+  border: 1px solid var(--kb-border);
+  border-radius: 6px !important;
+  padding: 0;
+  margin-bottom: 6px !important;
+}
+/* Kandev's amber "needs action" edge is replaced by the Needs you row and chip */
+/* The left edge must match the other three sides in every state. Those come from
+ * koala-theme's --kb-line / --kb-line-hover / --kb-active when it is installed. */
+html:root:not(.dark) [data-testid="desktop-kanban-layout"] [data-kanban-card][data-slot="card"]:has(.kb-slot) {
+  border-left: 1px solid var(--kb-line, var(--kb-border)) !important;
+}
+html:root:not(.dark) [data-testid="desktop-kanban-layout"] [data-kanban-card][data-slot="card"]:has(.kb-slot):hover {
+  border-left-color: var(--kb-line-hover, var(--kb-border)) !important;
+}
+html:root:not(.dark) [data-testid="desktop-kanban-layout"] [data-kanban-card][data-slot="card"]:has(.kb-slot).ring-1,
+html:root:not(.dark) [data-testid="desktop-kanban-layout"] [data-kanban-card][data-slot="card"]:has(.kb-slot).ring-2 {
+  border-left-color: var(--kb-active, var(--kb-border)) !important;
+}
+[data-testid="desktop-kanban-layout"] [data-kanban-card]:has(.kb-slot[data-kb-done]) {
+  opacity: 0.72;
+}
+html:root:not(.dark) [data-testid="desktop-kanban-layout"] [data-kanban-card] [data-slot="card-content"] {
+  padding: 8px 10px !important;
+}
+/* the card body becomes a column: row 1 (order -1), title, then rows 3 and 4 */
+[data-testid="desktop-kanban-layout"] [data-kanban-card] div:has(> .kb-slot) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.kb-row1 {
+  order: -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.kb-ref {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 11px/1.3 var(--kb-mono);
+  color: var(--kb-muted);
+}
+.kb-prio {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+.kb-next {
+  order: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.kb-next.kb-needs {
+  color: #8a4300;
+}
+.kb-next.kb-working {
+  color: #1f4fa8;
+}
+.kb-dot {
+  flex: none;
+  margin-top: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+}
+.kb-needs .kb-dot {
+  background: #d9730d;
+}
+.kb-working .kb-dot {
+  background: #2f5fd0;
+}
+.kb-pulse {
+  animation: kb-pulse 1.6s ease-in-out infinite;
+}
+@keyframes kb-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kb-pulse {
+    animation: none;
+  }
+}
+.kb-row4 {
+  order: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+}
+/* chips on one line; diff and time always together on the next */
+.kb-row4:has(.kb-diff)::before {
+  content: "";
+  order: 1;
+  flex-basis: 100%;
+  height: 0;
+}
+.kb-diff,
+.kb-grow,
+.kb-ago {
+  order: 2;
+}
+/* the break line would add the row gap twice; use a margin instead */
+.kb-row4:has(.kb-diff) {
+  row-gap: 0;
+}
+.kb-row4:has(.kb-diff) > :is(.kb-diff, .kb-grow, .kb-ago) {
+  margin-top: 6px;
+}
+.kb-chip {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--kb-chip);
+  color: var(--kb-ink-2);
+}
+.kb-checks.kb-bad {
+  background: #fbe3e0;
+  color: #a1281d;
+}
+.kb-checks.kb-good {
+  background: #e4f3e8;
+  color: #1e6b3a;
+}
+.kb-diff {
+  font-family: var(--kb-mono);
+  color: var(--kb-ink-3);
+  white-space: nowrap;
+}
+.kb-grow {
+  flex: 1;
+}
+.kb-ago {
+  color: var(--kb-muted);
+  white-space: nowrap;
+}
+
+/* hide the parts of the stock card the plugin rows replace */
+[data-testid="desktop-kanban-layout"] [data-kanban-card] div:has(> .kb-slot) > div > div > div:has(> [data-testid="task-repo-chip"]),
+[data-testid="desktop-kanban-layout"] [data-kanban-card] div:has(> .kb-slot) > p,
+[data-testid="desktop-kanban-layout"] [data-kanban-card] div:has(> .kb-slot) > div > [data-slot="badge"][data-variant="secondary"],
+[data-testid="desktop-kanban-layout"] [data-kanban-card] div:has(> .kb-slot) [data-testid="kanban-card-priority-indicator"],
+[data-testid="desktop-kanban-layout"] [data-kanban-card] div:has(> .kb-slot) [data-testid^="pr-task-icon-"] {
+  display: none !important;
+}
+/* Kandev's badge row keeps its 10px top margin and a flex gap even when every badge
+ * in it is one the plugin hides; drop the row then. Blocked, assignee and approval
+ * badges are not secondary badges, so a row with one of them stays. */
+[data-testid="desktop-kanban-layout"] [data-kanban-card] div:has(> .kb-slot) > .mt-1:not(:has(> :not([data-slot="badge"][data-variant="secondary"]))) {
+  display: none !important;
+}
+/* title: 12px, weight 500. html:root:not(.dark) outranks other theme plugins (koala-theme) */
+html:root:not(.dark) [data-testid="desktop-kanban-layout"] [data-kanban-card] [data-testid="task-card-title"] {
+  font-size: 12px !important;
+  font-weight: 500;
+  line-height: 1.35 !important;
+  color: var(--kb-ink);
+}

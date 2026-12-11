@@ -1,0 +1,85 @@
+id: "kandev-plugin-dbviewer"
+api_version: 1
+version: "0.6.0"
+display_name: "Database viewer"
+description: "A minimal database viewer: saved connections, a table list like the Files pane, Data | Structure, and SQL. PostgreSQL, MySQL and SQLite. Passwords in Kandev secrets."
+author: "henit-chobisa"
+categories: ["tools"]
+min_kandev_version: "0.99.0"
+
+runtime:
+  type: binary
+  executables:
+    linux-amd64: "server/plugin-linux-amd64"
+    linux-arm64: "server/plugin-linux-arm64"
+    darwin-amd64: "server/plugin-darwin-amd64"
+    darwin-arm64: "server/plugin-darwin-arm64"
+    windows-amd64: "server/plugin-windows-amd64.exe"
+
+capabilities:
+  state: true
+  secrets: true
+
+webhooks:
+  - key: "connections"
+    description: "Saved connections, without passwords (GET)."
+    method: "GET"
+    access: "authenticated"
+  - key: "save"
+    description: "Add or update a connection; the password goes to the secret store (POST)."
+    method: "POST"
+    access: "authenticated"
+  - key: "delete"
+    description: "Remove a connection and its password (POST)."
+    method: "POST"
+    access: "authenticated"
+  - key: "tables"
+    description: "The tables of one connection, with row counts (POST)."
+    method: "POST"
+    access: "authenticated"
+  - key: "rows"
+    description: "One page of a table's rows (POST)."
+    method: "POST"
+    access: "authenticated"
+  - key: "structure"
+    description: "A table's columns and indexes (POST)."
+    method: "POST"
+    access: "authenticated"
+  - key: "query"
+    description: "Run the SQL the person typed (POST)."
+    method: "POST"
+    access: "authenticated"
+  - key: "readquery"
+    description: "Run SQL an agent asked to show, inside a read-only transaction (POST)."
+    method: "POST"
+    access: "authenticated"
+  - key: "pending"
+    description: "Tables agents asked to show in one task; collecting them clears the list (POST)."
+    method: "POST"
+    access: "authenticated"
+
+agent_tools:
+  - name: show_table
+    description: >-
+      Open a database table, or a read-only SQL query on it, as a tab in the person's task so
+      they can look at it. Use it whenever you ask the person to check data. `connection` is
+      the name of one of their saved database connections; `table` is the table name
+      (schema.table when it is not in the default schema); `sql` is optional and must only
+      read (select, with, explain, show). The tab opens within a few seconds while they have
+      the task open.
+    surfaces: [kanban-task]
+    input_schema:
+      type: object
+      properties:
+        connection: { type: string, description: "Saved connection name, for example app" }
+        table: { type: string, description: "Table name, for example issues" }
+        sql: { type: string, description: "Optional read-only SQL to run and show" }
+      required: [connection, table]
+      additionalProperties: false
+    annotations:
+      read_only_hint: true
+      destructive_hint: false
+      idempotent_hint: false
+
+ui:
+  bundle: "/ui/bundle.js"

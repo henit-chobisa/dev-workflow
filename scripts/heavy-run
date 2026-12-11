@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+# heavy-run <command...>: run inside the heavy lock with a time limit (HEAVY_TIMEOUT seconds, default 1200).
+# A hung job is killed with its whole process group, so it fails and frees the lock instead of blocking every agent
+# (owner, 2026-12-09: a hung pytest held the lock 17 min with five jobs queued behind it).
+import os, signal, subprocess, sys
+limit = int(os.environ.get("HEAVY_TIMEOUT", "1200"))
+p = subprocess.Popen(sys.argv[1:], start_new_session=True)
+try:
+    sys.exit(p.wait(timeout=limit))
+except subprocess.TimeoutExpired:
+    print(f"heavy: job passed {limit}s, killed (set HEAVY_TIMEOUT to allow longer)", file=sys.stderr)
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        try: os.killpg(p.pid, sig)
+        except ProcessLookupError: break
+        try: p.wait(timeout=10); break
+        except subprocess.TimeoutExpired: pass
+    sys.exit(124)
+except KeyboardInterrupt:
+    os.killpg(p.pid, signal.SIGTERM); sys.exit(130)

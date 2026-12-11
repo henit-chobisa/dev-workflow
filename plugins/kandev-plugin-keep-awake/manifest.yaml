@@ -1,0 +1,32 @@
+id: "kandev-plugin-keep-awake"
+api_version: 1
+version: "0.1.0"
+display_name: "Keep Mac awake"
+description: "A cup button in the board top bar. On (the default), the Mac does not sleep while Kandev runs, so agents keep working. Click it to let the Mac sleep again."
+author: "henit-chobisa"
+categories: ["tools"]
+min_kandev_version: "0.99.0"
+
+runtime:
+  type: binary
+  executables:
+    linux-amd64: "server/plugin-linux-amd64"
+    linux-arm64: "server/plugin-linux-arm64"
+    darwin-amd64: "server/plugin-darwin-amd64"
+    darwin-arm64: "server/plugin-darwin-arm64"
+    windows-amd64: "server/plugin-windows-amd64.exe"
+
+capabilities: {}
+
+webhooks:
+  - key: "status"
+    description: "Whether the Mac is kept awake (GET)."
+    method: "GET"
+    access: "authenticated"
+  - key: "set"
+    description: "Turn keeping the Mac awake on or off (POST {on})."
+    method: "POST"
+    access: "authenticated"
+
+ui:
+  bundle: "/ui/bundle.js"

@@ -1,0 +1,9 @@
+#!/bin/zsh
+# heavy <command...>: run a heavy build, test, lint or gates job. Only one runs at a time on this Mac (owner, 2026-12-09,
+# after a crash: 39 GB of parallel Go compiles + 12 GB of pytest workers from several agents at once).
+# Others wait their turn on the lock. Parallelism is capped and the job runs at low priority.
+export GOFLAGS="${GOFLAGS:+$GOFLAGS }-p=3" GOMAXPROCS=4
+export PYTEST_XDIST_AUTO_NUM_WORKERS=4 VITEST_MAX_THREADS=3 VITEST_MAX_FORKS=3
+mkdir -p ~/.cache
+echo "heavy: waiting for the machine-wide lock (one heavy job at a time)..." >&2
+exec /usr/bin/lockf -k ~/.cache/heavy.lock /usr/bin/nice -n 10 ~/.claude/bin/heavy-run "$@"

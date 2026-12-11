@@ -1,0 +1,22 @@
+id: "kandev-plugin-agents-by-step"
+api_version: 1
+version: "0.1.7"
+display_name: "Agents by step"
+description: "A task panel that lists every agent on the task under the workflow step it ran in: live ones first in mind, finished ones one click away. Jury rounds sit in one row. Opens any agent's chat and can close finished agents' tabs."
+author: "henit-chobisa"
+categories: ["tools"]
+min_kandev_version: "0.99.0"
+
+runtime:
+  type: binary
+  executables:
+    linux-amd64: "server/plugin-linux-amd64"
+    linux-arm64: "server/plugin-linux-arm64"
+    darwin-amd64: "server/plugin-darwin-amd64"
+    darwin-arm64: "server/plugin-darwin-arm64"
+    windows-amd64: "server/plugin-windows-amd64.exe"
+
+capabilities: {}
+
+ui:
+  bundle: "/ui/bundle.js"

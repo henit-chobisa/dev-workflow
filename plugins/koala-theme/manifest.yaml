@@ -1,0 +1,14 @@
+id: "koala-theme"
+api_version: 2
+version: "0.1.0"
+display_name: "Koala Theme"
+description: "Light = Koala Hyderabad (paper). Dark = your deck black theme (~/.deck/config.toml)."
+author: "local"
+categories: ["tools"]
+runtime:
+  type: binary
+  executables:
+    darwin-arm64: server/plugin-darwin-arm64
+ui:
+  bundle: "/ui/bundle.js"
+  styles: ["/ui/koala.css"]

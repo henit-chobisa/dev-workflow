@@ -1,0 +1,69 @@
+id: "kandev-plugin-accounts"
+api_version: 1
+version: "0.3.5"
+display_name: "Claude accounts"
+description: "Each Claude account's 5-hour and weekly usage in a popup, a one-click switch, and an automatic switch when the active account hits its limit."
+author: "henit-chobisa"
+categories: ["tools"]
+min_kandev_version: "0.99.0"
+
+runtime:
+  type: binary
+  executables:
+    linux-amd64: "server/plugin-linux-amd64"
+    linux-arm64: "server/plugin-linux-arm64"
+    darwin-amd64: "server/plugin-darwin-amd64"
+    darwin-arm64: "server/plugin-darwin-arm64"
+    windows-amd64: "server/plugin-windows-amd64.exe"
+
+capabilities:
+  events: ["message.added", "turn.completed"]
+  state: true
+  secrets: true
+  api_read: ["sessions"]
+  api_write: ["execution", "messages"]
+
+webhooks:
+  - key: "status"
+    description: "Usage of every account and the active one (GET)."
+    method: "GET"
+    access: "authenticated"
+  - key: "refresh"
+    description: "Re-read usage now and switch if the active account is at its limit (POST)."
+    method: "POST"
+    access: "authenticated"
+  - key: "use"
+    description: "Make one account active (POST {\"label\"})."
+    method: "POST"
+    access: "authenticated"
+  - key: "plan"
+    description: "The day plan written by the planner, with live usage (GET)."
+    method: "GET"
+    access: "authenticated"
+  - key: "resume"
+    description: "Test hook: resume one interrupted session and send it a text (POST)."
+    method: "POST"
+    access: "authenticated"
+  - key: "auto"
+    description: "Turn the automatic switch on or off (POST {\"on\"})."
+    method: "POST"
+    access: "authenticated"
+
+ui:
+  bundle: "/ui/bundle.js"
+
+config_schema:
+  type: object
+  properties:
+    account1_label: {type: string, title: "Account 1 name", default: "Account 1"}
+    account1_secret_id: {type: string, title: "Account 1 token secret id", description: "Id of the Kandev global secret holding this account's Claude token."}
+    account2_label: {type: string, title: "Account 2 name", default: "Account 2"}
+    account2_secret_id: {type: string, title: "Account 2 token secret id"}
+    account3_label: {type: string, title: "Account 3 name", default: "Account 3"}
+    account3_secret_id: {type: string, title: "Account 3 token secret id"}
+    account4_label: {type: string, title: "Account 4 name"}
+    account4_secret_id: {type: string, title: "Account 4 token secret id"}
+    account1_emergency: {type: boolean, title: "Account 1 emergency only", default: false}
+    account2_emergency: {type: boolean, title: "Account 2 emergency only", default: false}
+    account3_emergency: {type: boolean, title: "Account 3 emergency only", default: false}
+    account4_emergency: {type: boolean, title: "Account 4 emergency only", description: "Used only when every other account is at its limit; switched off again as soon as one has room.", default: false}

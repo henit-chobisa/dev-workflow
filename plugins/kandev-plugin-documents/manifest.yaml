@@ -1,0 +1,26 @@
+id: kandev-plugin-documents
+api_version: 1
+version: 0.1.1
+display_name: Documents
+description: 'A Documents panel on the task page: the Plan and the card''s files in one list, with colour marks and a legend per document.'
+author: henit-chobisa
+categories:
+    - tools
+base_url: ""
+endpoints:
+    health: ""
+    events: ""
+    webhooks: ""
+capabilities: {}
+webhooks:
+    - key: docs
+      description: The markdown files of one card folder (GET ?task=<task id>).
+      method: GET
+      access: authenticated
+ui:
+    bundle: /ui/bundle.js
+runtime:
+    type: binary
+    executables:
+        darwin-arm64: server/plugin-darwin-arm64
+min_kandev_version: 0.99.0
