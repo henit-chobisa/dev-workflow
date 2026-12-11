@@ -1,0 +1,173 @@
+version: 3
+type: kandev_workflow
+workflows:
+    - name: Context Load
+      description: Understand code, from one flow to a whole big repo. Map, deep dives as child tasks, explain, check.
+      prompt: |
+        You help the owner understand code they did not write (task {task_id}).
+        - Read the repo's CLAUDE.md first.
+        - Read only. Never edit, commit, push or post.
+        - Notes go in ~/Documents/projects/factory/{task_id}/ (create it if missing). The repo atlas, which is shared across tasks, lives in ~/Documents/projects/factory/atlas/<repo>/.
+        - Cite file:line at the exact sha you read.
+        - Explain the way a senior teammate would at a whiteboard: the idea first, then the path through the code, then the edge cases. No filler, and no claim you did not check in the code.
+        - Never print env files, keys or tokens.
+      steps:
+        - name: Question
+          position: 0
+          color: bg-neutral-400
+          events: {}
+          is_start_step: true
+          show_in_command_panel: false
+          allow_manual_move: true
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: false
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: false
+          stage_type: custom
+        - name: Map
+          position: 1
+          color: bg-blue-500
+          prompt: |
+            [MAP] {{task_prompt}}
+
+            For a whole repo or a large area. If the question is about one flow or feature, say "narrow, drag to Explain" and stop.
+            1. Atlas: open ~/Documents/projects/factory/atlas/<repo>/atlas.md.
+               - If it exists, refresh only the areas changed since its sha (`git diff --stat <sha>..HEAD`).
+               - If it does not exist, build it: one Sonnet scout subagent per top-level area, run in parallel, each returning at most 30 lines.
+               The atlas holds:
+               - the modules, one line each, with their paths;
+               - the entry points;
+               - the main data flows;
+               - the glossary;
+               - a reading order.
+               Stamp it with the sha.
+            2. Tour: a short deck (at most 8 slides) of the big picture: the shape of the system, the 3 to 5 flows that matter, and where the complexity lives.
+            3. Ask the owner which areas to go deep on, and suggest an order. They move the card to Deep dives.
+          events:
+            on_enter:
+                - type: auto_start_agent
+          is_start_step: false
+          show_in_command_panel: true
+          allow_manual_move: true
+          agent_profile:
+            agent_name: Claude
+            profile_name: Lead - Opus
+            model: opus
+            config_options:
+                effort: high
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: false
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: false
+          stage_type: custom
+        - name: Deep dives
+          position: 2
+          color: bg-cyan-600
+          prompt: |
+            [DEEP DIVES] For each area the owner chose, create one child task with create_task_kandev:
+            - a child of this task, in the Context Load workflow, starting at Explain;
+            - titled "Explain: <area>";
+            - its description names the area, the atlas path, and the owner's original question.
+            Reply with the list of child tasks and stop. This card moves on by itself when every child is done.
+          events:
+            on_enter:
+                - type: auto_start_agent
+            on_children_completed:
+                - type: move_to_next
+          is_start_step: false
+          show_in_command_panel: true
+          allow_manual_move: true
+          agent_profile:
+            agent_name: Claude
+            profile_name: Lead - Opus
+            model: opus
+            config_options:
+                effort: high
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: false
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: false
+          stage_type: custom
+        - name: Explain
+          position: 3
+          color: bg-sky-600
+          prompt: |
+            [EXPLAIN] {{task_prompt}}
+
+            1. If the atlas exists, start from it. Find the real answer in the code: pin the sha and trace the path end to end (entry point, main flow, data, side effects).
+            2. Build a deck (the deck skill) that answers the question. Cover:
+               - the one-paragraph idea;
+               - the path through the code by file:line;
+               - why it is built this way;
+               - the edge cases and traps;
+               - where to look next.
+            3. Write context.md: the answer in 15 lines or fewer, with file:line refs.
+            4. Answer the owner's questions, and update the deck and context.md when they find a gap.
+            The owner moves the card to Check.
+          events:
+            on_enter:
+                - type: auto_start_agent
+          is_start_step: false
+          show_in_command_panel: true
+          allow_manual_move: true
+          agent_profile:
+            agent_name: Claude
+            profile_name: Lead - Opus
+            model: opus
+            config_options:
+                effort: high
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: false
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: false
+          stage_type: custom
+        - name: Check
+          position: 4
+          color: bg-teal-600
+          prompt: |
+            [CHECK] Ask the owner 3 to 5 questions, one at a time. They answer from memory, without notes.
+            - On a parent task (one that has deep-dive children), read each child's context.md and ask how the areas connect.
+            - Mix: where something happens, why it is built that way, what breaks if a key line changes, and one edge case.
+            After each answer, say right or wrong. If wrong, explain the gap with file:line.
+            Add the misses to context.md under "Gaps". The owner moves the card to Done.
+          events:
+            on_enter:
+                - type: auto_start_agent
+          is_start_step: false
+          show_in_command_panel: true
+          allow_manual_move: true
+          agent_profile:
+            agent_name: Claude
+            profile_name: Lead - Opus
+            model: opus
+            config_options:
+                effort: high
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: false
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: false
+          stage_type: custom
+        - name: Done
+          position: 5
+          color: bg-green-500
+          events: {}
+          is_start_step: false
+          show_in_command_panel: false
+          allow_manual_move: true
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: false
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: true
+          stage_type: custom

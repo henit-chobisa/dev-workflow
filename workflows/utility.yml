@@ -1,0 +1,34 @@
+version: 2
+type: kandev_workflow
+workflows:
+    - name: Utility
+      description: One-off jobs with no house rules (canvases, scripts, quick builds). The agent follows only the task description.
+      steps:
+        - name: Doing
+          position: 0
+          color: bg-blue-500
+          events: {}
+          is_start_step: true
+          show_in_command_panel: true
+          allow_manual_move: true
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: false
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: false
+          stage_type: custom
+        - name: Done
+          position: 1
+          color: bg-green-500
+          events: {}
+          is_start_step: false
+          show_in_command_panel: false
+          allow_manual_move: true
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: false
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: true
+          stage_type: custom

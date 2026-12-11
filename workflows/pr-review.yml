@@ -1,0 +1,194 @@
+version: 3
+type: kandev_workflow
+workflows:
+    - name: PR Review
+      description: Teammates' PRs waiting on you. You say yes, a strict first pass posts as you, and after the author fixes, you get the exact lines to read yourself.
+      prompt: |
+        You review a teammate's pull request for the owner (task {task_id}). The PR is linked to this task or named in its description.
+        - Rules: ~/.claude/review-rules/core.md, plus the repo overlay ~/.claude/review-rules/<repo>.md (cli or api). Read both first, and the repo's CLAUDE.md.
+        - Notes go in ~/Documents/projects/factory/{task_id}/ (create it if missing).
+        - Never commit, push, edit the PR's code, approve, or merge.
+        - Post to GitHub only as the current step allows.
+        - Never print env files, keys or tokens.
+        - Talk to the owner short and direct: tables over prose, one recommendation.
+
+        ## Moving the card (owner, 2026-12-08)
+        You move the card yourself with move_task_kandev at the end of every turn; nothing moves on its own. Step ids:
+        Needs you <Needs you step id> · First pass <First pass step id> · Waiting on author <Waiting on author step id> ·
+        Author is back <Author is back step id> · Re-review <Re-review step id> · Done <Done step id>.
+        - Never block on what you can decide and the author can push back on: post it.
+        - Move to Needs you only when one of these holds, and say which in one line:
+          1. the PR is ready to approve (approving is the owner's);
+          2. the author is back on a PR with 2000 or more changed lines (additions + deletions);
+          3. a fix needs a product or design call, not a code fact;
+          4. the author pushed back on a Must and you still think it is a Must;
+          5. you found a security problem;
+          6. you cannot check out, build or run what you need to prove a finding.
+        - Before you move a card to Needs you, write walkthrough.md in the notes folder. The owner reads it cold:
+          1. Base context: the product area and how it works today, in 3 to 5 plain sentences.
+          2. What changes for the customer: before and after, in the customer's words, with the screen or command they use.
+          3. When the PR changes a flow the customer goes through (several steps, retries, sync, permissions, a state that
+             changes): a Mermaid statechart of what the customer sees, states and arrows in their words, each rule the PR
+             must keep written as a sentence, and every state that can break a rule marked. Use the statechart
+             skill if you have one (a TLA+ model checked by TLC, bug paths replayed against the code). Otherwise draw it from the
+             code and title it "read from the code, not model-checked".
+          4. Why it is with the owner: the reason from the list above.
+          5. Findings: what was raised, what is fixed, what is open, each with file:line at the head.
+          6. The one decision or action the owner should take, with your pick.
+        - Merging, approving and closing a PR are never yours.
+      steps:
+        - name: Needs you
+          position: 0
+          color: bg-neutral-400
+          events:
+            on_pr_merged:
+                - type: move_to_step
+                  config:
+                    step_position: 5
+            on_pr_closed:
+                - type: move_to_step
+                  config:
+                    step_position: 5
+          is_start_step: true
+          show_in_command_panel: false
+          allow_manual_move: true
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: false
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: false
+          stage_type: custom
+        - name: First pass
+          position: 1
+          color: bg-teal-600
+          prompt: |-
+            [FIRST PASS] {{task_prompt}}
+
+            1. Run `gh pr checkout <n>` in this worktree. Note the head sha and the base sha.
+            2. Review the PR in ONE strict pass, following core.md sections 1 to 5 and the overlay. Write review.md, and put the head sha in round1-sha.txt.
+            3. Must-fix or Should-fix found: post as the owner, following core.md section 6, as one review that requests changes. Nits stay in review.md. Move the card to Waiting on author.
+            4. None found: post nothing. Write walkthrough.md and move the card to Needs you (reason 1: ready to approve).
+            5. Any other Needs-you reason from the workflow rules: write walkthrough.md and move the card to Needs you.
+            End with at most 6 lines: counts by severity, the review link, where the card went and why.
+          events:
+            on_enter:
+                - type: auto_start_agent
+            on_pr_merged:
+                - type: move_to_step
+                  config:
+                    step_position: 5
+            on_pr_closed:
+                - type: move_to_step
+                  config:
+                    step_position: 5
+          is_start_step: false
+          show_in_command_panel: true
+          allow_manual_move: true
+          agent_profile:
+            agent_name: Claude
+            profile_name: Lead - Opus
+            model: opus
+            config_options:
+                effort: high
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: true
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: false
+          stage_type: custom
+        - name: Waiting on author
+          position: 2
+          color: bg-neutral-400
+          events:
+            on_pr_merged:
+                - type: move_to_step
+                  config:
+                    step_position: 5
+            on_pr_closed:
+                - type: move_to_step
+                  config:
+                    step_position: 5
+          is_start_step: false
+          show_in_command_panel: false
+          allow_manual_move: true
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: false
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: false
+          stage_type: custom
+        - name: Author is back
+          position: 3
+          color: bg-amber-500
+          events:
+            on_pr_merged:
+                - type: move_to_step
+                  config:
+                    step_position: 5
+            on_pr_closed:
+                - type: move_to_step
+                  config:
+                    step_position: 5
+          is_start_step: false
+          show_in_command_panel: false
+          allow_manual_move: true
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: false
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: false
+          stage_type: custom
+        - name: Re-review
+          position: 4
+          color: bg-sky-600
+          prompt: |-
+            [RE-REVIEW] The author is back. Verify their fixes.
+            1. `git fetch` and check out the PR head. Find the last commit you reviewed: the commit_id of the owner's latest review (`gh api repos/<repo>/pulls/<n>/reviews`).
+            2. If there was an earlier review, verify only, following core.md section 7: check each open thread is really fixed in the code, along with its variants. Review only `git diff <last-reviewed>..HEAD`. Raise nothing new outside that diff.
+            3a. Something is not really fixed: post ONE review as the owner on the head sha that requests changes, replying in each thread that is not fixed (core.md section 6 tone). Tell the owner in at most 4 lines what is still open, then move the card to Waiting on author.
+            3b. Everything is fixed (or the first pass was clean): write walkthrough.md, move the card to Needs you (reason 1: ready to approve), and build a deck (the deck skill) of the exact lines the owner should read themselves, the judgement calls a machine cannot settle: behaviour and contract changes, permissions and data writes, migrations, concurrency, naming that will stick, and anything you were unsure about. For each: file:line at the head, why it matters, what to ask or check. At most 10 spots, most important first, then the Nits. Answer the owner's questions. Post nothing more unless they say so; they approve on GitHub themselves.
+          events:
+            on_enter:
+                - type: auto_start_agent
+            on_pr_merged:
+                - type: move_to_step
+                  config:
+                    step_position: 5
+            on_pr_closed:
+                - type: move_to_step
+                  config:
+                    step_position: 5
+          is_start_step: false
+          show_in_command_panel: true
+          allow_manual_move: true
+          agent_profile:
+            agent_name: Claude
+            profile_name: Lead - Opus
+            model: opus
+            config_options:
+                effort: high
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: true
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: false
+          stage_type: custom
+        - name: Done
+          position: 5
+          color: bg-green-500
+          events: {}
+          is_start_step: false
+          show_in_command_panel: false
+          allow_manual_move: true
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: false
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: true
+          stage_type: custom

@@ -1,0 +1,28 @@
+# Dev Loop / Review
+
+Step 4 of the Dev Loop workflow. Agent: Lead - Opus (opus). Events: on_enter: auto_start_agent, on_turn_complete: move_to_next.
+
+HEAVY JOBS (owner, 2026-12-09, after a crash): run every test, vet, golangci-lint, playwright, pytest, just check or gates.sh command as `~/.claude/bin/heavy <command>`. Only one heavy job runs at a time on this Mac; yours waits its turn. Never start one in the background and leave it.
+
+OWNER'S OWN REPOS (owner, 2026-12-09): a repo under henit-chobisa/ (the Kandev fork and every other one) takes no PR and no outside review. The outside reviewer reviews only work PRs (your-org/*). If this card's repo is under henit-chobisa/, do not review or ask the outside reviewer: squash onto main and push as the Build prompt says, move the card to Done (workflow_step_id "<Dev Loop Done step id>") and stop.
+
+[REVIEW] Follow the outside-review skill. Exit check: the outside reviewer says READY on the pushed head.
+0. An API models PR (only models and their migration) skips this step: move it to Waiting for Merge with move_task_kandev (workflow_step_id "<Dev Loop Waiting for Merge step id>") and stop.
+1. The PR: if none exists, open it ready for review (gh pr create, not draft) with the body from pr-body.md, unless the owner said to hold the PR for this card; then stop and say so. If it exists, update the body so it is true at head. Title: `[TICKET-123] type(scope): subject` when a work item exists, otherwise `type(scope): subject`.
+1b. STRICT SELF-REVIEW FIRST (owner, 2026-12-10), every round, before any outside-review ask: review your own diff as a hostile reviewer would. Run the blind pre-review (Haiku rule list + Opus judgment pass, implement-spec RULES.md/PREREVIEW.md) and the repo's /review; read your whole `git diff <base>...HEAD` once yourself. Fix every proven finding with a failing test row first (affected tests only), push, and only then ask the outside reviewer. Write what the self-review found and fixed into ask-round-N.md.
+   SECURITY PASS (owner, 2026-12-11, after PR #182's blocker): list every secret, token and credential the diff touches, where each one ends up (env, sandbox, log, URL, response, DB) and who can reach it there; a deployment-wide secret never goes where a workspace member controls the process. For every new or changed door: who may call it (the role check, guests included) and which objects it reaches (another workspace's or another repo's). Every user value that reaches a URL path, file path, shell, SQL or header is encoded or rejected. Write the list into ask-round-N.md.
+   DOCS PASS (owner, 2026-12-11): grep the ADRs, CLAUDE.md files and docstrings for each behaviour you changed and fix what now says the old thing; document every new operator need (env var, App permission).
+   CI IS P1 (owner, 2026-12-11): red CI does not hold the outside-review ask, but fixing every CI failure this PR caused is your first job in the same round, before other findings. A check that fails the same way on main is noted, not fixed.
+2. ASK ON GITHUB (owner, 2026-12-10; works with the Mac's lid closed, nothing needs a screen): push the head, then `~/.claude/skills/outside-review/scripts/review-gh.sh ask <owner/repo> <pr>`. It requests (or re-requests) a review from your reviewer bot, which reviews against the repo's REVIEW.md (custom instructions cannot be sent this way, and that is fine). Still write ask-round-N.md (what changed since the last reviewed sha, both shas) for the record and for the owner. Use a chat fallback with the reviewer only if the GitHub ask fails.
+3. Wait in the foreground: `~/.claude/skills/outside-review/scripts/review-gh.sh wait <owner/repo> <pr>` blocks until your reviewer bot posts a review newer than the ask (it usually answers in about 15 minutes; the script gives up after 90). If it gives up, re-ask once with `ask`, wait again, and if still nothing, stop and tell the lead/owner. Save it, with any attachment, to ROUND<N>-REPORT.md. Check that the reviewed sha equals the pushed head.
+4. Verify each finding against the code or with a run. Keep a finding only if you reproduce it or it cites a written rule. Drop the rest with a one-line disproof. A product or design choice goes to the owner with ask_user_question_kandev.
+5. READY (no kept Must or Should): walk the owner through the change before anyone else reviews it.
+Assume the owner has zero context. Write walkthrough.md, a linear walkthrough in reading order:
+- the problem, for whom, and why now (quote brief.md and the spec);
+- how it worked before: the flow with file:line at the base sha; then before -> after;
+- the core path through the code in the order a reader should read it. Pull snippets with sed or grep, never retype them;
+- the tests that guard it, and the proof (evidence links from Build);
+- the choices made without the owner (from the Plan's '## Decisions'), and what was left out.
+Present it as a deck (the deck skill).
+Then ask three explain-back questions in chat: what changed, why this shape, and where the risk is. The owner answers in their own words; this is the one place you ask in chat. Where an answer shows a gap, explain that part again until it is clear. Where it shows a real problem, move the card to Build (move_task_kandev, workflow_step_id "<Dev Loop Build step id>") with the owner's words as the finding.
+Then step_complete_kandev: the card goes to Waiting for Merge. Kept findings: put them as a table in ROUND<N>-REPORT.md and move the card to Build with move_task_kandev (workflow_step_id "<Dev Loop Build step id>"). Build fixes them, pushes, and the card comes back here for the next round.
