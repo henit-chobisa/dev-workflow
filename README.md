@@ -76,6 +76,10 @@ After the import, do these steps:
    `~/Documents/projects/factory/<task id>/`.
 4. For the merge watcher, set `DEVLOOP_WORKFLOW_ID`, `DEVLOOP_WAITING_STEP_ID` and `DEVLOOP_BUILD_STEP_ID`, then
    run `scripts/kandev-pr-watch.py` every few minutes (I use launchd).
+5. The Dev Loop's "REPO COMMANDS FIRST" rule uses three tools that only
+   [my Kandev fork](https://github.com/henit-chobisa/kandev) has: `list_commands_kandev`, `save_command_kandev` and
+   `report_command_kandev`. They let agents save how to start, build or test a repo once and reuse it. On upstream
+   Kandev these tools do not exist, so delete that rule from the Dev Loop prompt after you import it.
 
 ## Use the skills with Claude Code
 
