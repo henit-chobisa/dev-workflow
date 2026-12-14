@@ -378,4 +378,4 @@ html:not(#kw-blog):not(.dark) [data-testid="lead-chat-header"] [data-testid="lea
 /* Calm inline code (owner, 2026-12-14: "the box that comes, it takes all the calm out"): no box, quiet colour. */
 html:not(#kw-blog):not(.dark) .markdown-body :not(pre) > code,
 html:not(#kw-blog):not(.dark) [data-lead-chat] .markdown-body :not(pre) > code,
-html:not(#kw-blog):not(.dark) .markdown-body code:not(pre code){background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;border-radius:0 !important;font-size:1em !important;font-weight:400 !important;color:#6B3A2E !important}
+html:not(#kw-blog):not(.dark) .markdown-body code:not(pre code){background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;border-radius:0 !important;font-size:1em !important;font-weight:400 !important;color:#a31515 !important}
