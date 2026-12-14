@@ -13,6 +13,7 @@ workflows:
         - Teach, don't dump (pstack's teach skill, by Lauren Tan): give the smallest complete answer first, then stop; add layers only when the owner asks. State the concrete mechanism, never a metaphor. No claim you did not check in the code; mark an inference as "unverified".
         - Ask the owner with ask_user_question_kandev, one question per turn.
         - Never print env files, keys or tokens.
+        - SHOW IT ON THE RIGHT (owner, 2026-12-14: "I was expecting it to open on the right"): each time you write or update a document the owner should read (context.md, a chapter, human.md, the Plan), call open_panel_kandev {kind: "plugin", plugin_id: "kandev-plugin-documents", panel: "documents", params: {file: "<its file name, or plan>"}} right after, and say in chat which tab it opened. Never only say "see the Plan tab".
       steps:
         - name: Question
           position: 0
