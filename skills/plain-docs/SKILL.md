@@ -68,6 +68,11 @@ Excalidraw skeleton elements, as tested in the Documents panel (2026-12-14):
   the middle and hits the boxes inside).
 - On a short horizontal arrow, put the words in a text element about 30px above the line, not the arrow label.
 - Use "strokeStyle":"dashed" for a refusal or a way back. Text 18px; a file snippet in fontFamily 3 (mono).
+- Text must read at normal size (owner, 2026-12-14: "we need good text in the diagram"): 18px, colour #1d1d1b
+  (the accent only for the one thing the figure is about), never pale grey, no opacity. Few words per box: a
+  name and at most one short line. Put details in the text under the figure, not in the boxes.
+- Code blocks carry their language (```python, ```go) so the panel highlights them. Every file:line is written
+  in full (`operations/turn/intake.py:134`, never a bare `:134`) so the owner can click it open.
 ```
 
 ## 2. Plain writing
