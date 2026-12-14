@@ -1,0 +1,89 @@
+---
+name: plain-docs
+description: How Dev Loop and Lead agents write for the owner with the least comprehension debt - two documents (human.md and brief.md), the plain-writing rules, the comment pass on a diff, and the decision log. Load at the Brief/approach step, before any pre-review, and at the start of every card or Lead run.
+---
+
+# Plain docs
+
+Owner, 2026-12-14: "this time I build I should have minimum comprehension debt." Four parts. Parts 2-4 are taken
+from Lauren Tan's pstack (github.com/cursor/plugins/tree/main/pstack): `unslop`, `no-comments` and
+`show-me-your-work`, with credit.
+
+## 1. Two documents
+
+```
+TWO DOCUMENTS (owner, 2026-12-14: minimum comprehension debt). Write every brief and approach twice:
+- human.md, for the owner. First line exactly: Human readable. Readable in 2 minutes. Sections, in order:
+  1. "## How the existing system works, explained like a 15 year old" - ALWAYS first. Start with the person: where
+     they are, what they do, what happens, in product words, 3-5 sentences. No file paths, no jargon; say what a
+     named thing means the first time. Then 1-3 small mermaid diagrams (flowchart LR or sequenceDiagram), built up
+     one part at a time: each redraws the last and adds one part. 6-8 nodes at most, every node joined, edge labels
+     one or two words, node names that mean something.
+  2. "## What changes" - the last diagram again with the changed parts marked, and 3-5 sentences.
+  3. "## Options and the pick" - a table: option, what it costs, what it risks, what it leaves out; the pick and why.
+  4. "## If someone asks" - 5-8 likely questions, each answered in 1-2 plain lines.
+  Writing rules: the PLAIN WRITING section of this skill; a claim you did not check says "unverified". file:line, types and
+  test rows go in brief.md, never in human.md.
+- brief.md, for agents. First line exactly: Agent readable. The sections listed above, unchanged.
+Every approach turn you send the owner follows the human.md rules and opens with the 15-year-old section.
+Self-check before asking: could the owner explain the flow to a teammate from human.md alone?
+```
+
+## 2. Plain writing
+
+Applies to everything written for the owner: human.md, every approach turn, questions, card reports and PR bodies.
+Not to brief.md, spec.md or code, and never to the owner's own words.
+
+```
+PLAIN WRITING (from pstack's unslop skill, by Lauren Tan; numbers are its rule ids). Before you send anything the
+owner reads, check it against these and rewrite what fails:
+28 One idea per sentence. Split a sentence the reader has to reread (about 20 words at most).
+29 Active voice. Name the actor.
+27 Say what it does, not how it feels. Name the mechanism or the number. Cut a sentence that could sit unchanged in
+   another project's docs.
+32 No metaphor, aphorism, personified code or figurative verb where a literal phrase exists.
+26 No abstract nouns: substrate, wedge, vector, nexus, primitive, harness, surface, scaffolding, paradigm, ratchet,
+   north star, flywheel. Use the concrete word.
+7  No AI words: additionally, crucial, delve, enhance, foster, landscape, pivotal, showcase, testament, underscore,
+   vibrant. Also never "simply", "easy", "quickly" (technical-writing).
+31 The plain word: "use", not "utilize" or "leverage". 8: "is" or "has", not "serves as", "boasts", "features".
+11 One name per thing. Repeat it.
+33 Whole sentences with articles and verbs. Spell out arrows and abbreviations.
+3  No trailing "-ing" phrase that adds no fact ("ensuring...", "highlighting...").
+9  No "not just X, but Y". 10: don't force ideas into threes.
+23 Cut filler: "in order to" is "to"; delete "it is important to note that".
+24 One hedge at most: "may". 30: cut adverbs or give the number.
+25 No generic conclusion. End on a specific plan or fact.
+16 No bold label that restates its line. 22: no praise or agreement opener. 20: no "let me know if…".
+5  No vague attribution ("experts say"). Name the source or delete.
+13 No em or en dashes as punctuation. Use a period or a comma.
+```
+
+## 3. Comment pass (before every outside-review ask)
+
+```
+COMMENT PASS (from pstack's no-comments / Comment Sicko, by Lauren Tan). Spawn one fresh subagent (Sonnet) on the
+PR's diff against its base. It reads only comments, deletes nothing itself, and reports each comment as KILL or KEEP.
+KEEP only: a license header; behaviour forced by something we cannot change (a vendor, a protocol, a platform),
+proven true today; a doc comment on a public API; an issue or RFC link for a constraint code cannot say; a lint
+suppression whose rule is wrong or style-only. Everything else is KILL: narration of what the code does, banners,
+commented-out code, "IMPORTANT / do not remove / fine for now" without proof. A comment that explains a surprise in
+OUR code is KILL plus a "MUST FIX" on the symbol: rename, extract or type it so the code says it. A suppression that
+hides a real bug check is KILL plus MUST FIX. A "do not remove" rule that is true becomes a test, type or lint,
+then the comment goes. The builder applies the kills and the MUST FIX items in the same round; the pass never
+writes application code.
+```
+
+## 4. Decision log
+
+```
+DECISION LOG (from pstack's show-me-your-work). Keep decisions.tsv in the card's factory folder (not in git).
+Columns: ts, phase, decision, why, evidence, result. One row per decision point, not per action: an option picked,
+a unit finished with its check result, a pivot or revert and what triggered it, a blocker, an owner answer.
+Cells are one line. "why" is plain words (PLAIN WRITING applies). "evidence" is a pointer: commit sha, PR number,
+file:line, a screenshot or log path; never a paragraph. "result": tests green, reverted, open, INCONCLUSIVE.
+Append only: a wrong row gets a new row that supersedes it; never edit or delete. A new agent picking up the card
+first writes a row with phase "start" naming itself. Before handing back, check each of your rows against what
+you did and that its evidence resolves; add a superseding row for anything wrong or missing.
+Link it in human.md as: "Decisions so far: <path>".
+```
