@@ -23,9 +23,7 @@ TWO DOCUMENTS (owner, 2026-12-14: minimum comprehension debt). Write every brief
      lines of code that carry it in a code block, then says in plain words what those lines do. Never a synonym or
      a description in place of the name ("a hidden setup task" is wrong; the flag `is_setup_task`, its
      file:line and the lines that set and read it are right).
-     Diagrams: mermaid flowcharts built up one part at a time (each redraws the last and adds one part). The
-     Documents panel draws them as metro maps when they fit: a chain or a main line with branches, at most 14
-     nodes, at most 2 branches from one node, no subgraphs, no `&`. Node names are the real names.
+     Diagrams: see DIAGRAMS below. A teaching figure is an Excalidraw mental model, not a flowchart.
   2. "## What changes" - the last diagram again with the changed parts marked, and 3-5 sentences.
   3. "## Options and the pick" - a table: option, what it costs, what it risks, what it leaves out; the pick and why.
   4. "## If someone asks" - 5-8 likely questions, each answered in 1-2 plain lines.
@@ -37,6 +35,31 @@ works" section. UNDERSTANDING CHECK (no popular skill covers it): end a teaching
 answer from the code shown, with the answers folded below. If the owner says "wait what" or that it did not land,
 follow ~/.claude/skills/wait-what/SKILL.md (Matt Pocock, MIT) and re-pitch.
 Self-check before asking: could the owner explain the flow to a teammate from human.md alone?
+```
+
+## 1b. Diagrams
+
+Owner, 2026-12-14: "these diagrams just look good, but they are kinda horrible in explaining something... I
+particularly hate mermaid... we need to understand how to make a mental model as a diagram." Rules in our own words,
+from coleam00/excalidraw-diagram-skill ("diagrams should argue, not display"; no licence, so ideas only, credited),
+Julia Evans, Maggie Appleton and Simon Brown's C4 model. Report: ~/Documents/projects/factory/reports/2026-12-14-teaching-diagrams.md.
+
+```
+DIAGRAMS. A figure teaches one mental model: what holds what, what decides what, where the data lives.
+1. Write it as an ```excalidraw fence ({"elements":[...]}, Excalidraw skeleton elements; the Documents panel draws
+   it). Put a "> " caption line right before the fence that states the one idea.
+2. One idea per figure. If you need "and", draw two figures.
+3. Containment means ownership: a box inside a box means "holds" or "runs inside". Use space, not arrows, for it.
+4. Real names on every part: the real table, field, flag, function, file (`is_setup_task`, `SpaceFile`), and a
+   sample value where it helps (a 3-line snippet of the real file inside its box).
+5. Every arrow says what moves or who decides, in 1-4 words ("refuses", "writes space.yaml"). No bare arrows.
+6. The no-text test: with every label removed, the layout alone should still show the idea (what is inside what,
+   what sits between what).
+7. Before/after: to show a change, draw the same figure twice with only the changed part different.
+8. Look at the drawing before you send it: no overlap, no clipped text, text at least 14px.
+9. Mermaid only for a true sequence of steps or a state machine (stateDiagram-v2, drawn as a metro line). Never a
+   flowchart to explain how something works.
+Palette: fills #F0EEEA, strokes #C9C5BE, one accent #1F4E79 for the thing the figure is about.
 ```
 
 ## 2. Plain writing
