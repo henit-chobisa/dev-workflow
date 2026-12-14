@@ -61,6 +61,8 @@ DIAGRAMS. A figure teaches one mental model: what holds what, what decides what,
 9. Mermaid only for a true sequence of steps or a state machine (stateDiagram-v2, drawn as a metro line). Never a
    flowchart to explain how something works.
 Palette: fills #F0EEEA, strokes #C9C5BE, one accent #1F4E79 for the thing the figure is about.
+Size: the figure must fit a side panel: at most about 900px wide and 2 columns of boxes. Wider means two figures.
+Never put an arrow label where it can touch a box; leave 40px of clear space for it.
 Excalidraw skeleton elements, as tested in the Documents panel (2026-12-14):
 - Give every element x, y, width and height. Give every arrow x, y and points ([[0,0],[dx,dy]]) as well as
   start/end ids: ids alone bind it but leave it at (0,0).
