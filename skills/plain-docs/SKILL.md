@@ -74,7 +74,8 @@ Excalidraw skeleton elements, as tested in the Documents panel (2026-12-14):
   (the accent only for the one thing the figure is about), never pale grey, no opacity. Few words per box: a
   name and at most one short line. Put details in the text under the figure, not in the boxes.
 - Code blocks carry their language (```python, ```go) so the panel highlights them. Every file:line is written
-  in full (`operations/turn/intake.py:134`, never a bare `:134`) so the owner can click it open.
+  in full from the REPOSITORY ROOT (`backend/prismoid/operations/turn/intake.py:134`, never a bare `:134`,
+  never `intake.py:134`, never a path from a sub-folder) so the owner can click it open.
 ```
 
 ## 2. Plain writing
