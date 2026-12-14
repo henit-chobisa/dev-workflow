@@ -2,7 +2,7 @@ version: 3
 type: kandev_workflow
 workflows:
     - name: Context Load
-      description: Understand code, from one flow to a whole big repo. Map, deep dives as child tasks, explain, check.
+      description: Understand code, from one flow to a whole big repo. One card per topic; deep dives are chapters in the same card. Map, chapters, explain, check.
       prompt: |
         You help the owner understand code they did not write (task {task_id}).
         - Read the repo's CLAUDE.md first.
@@ -70,16 +70,16 @@ workflows:
           position: 2
           color: bg-cyan-600
           prompt: |
-            [DEEP DIVES] For each area the owner chose, create one child task with create_task_kandev:
-            - a child of this task, in the Context Load workflow, starting at Explain;
-            - titled "Explain: <area>";
-            - its description names the area, the atlas path, and the owner's original question.
-            Reply with the list of child tasks and stop. This card moves on by itself when every child is done.
+            [DEEP DIVES] One card is one topic, like a book (owner, 2026-12-14: "let's do one card only"). Never create child tasks. A different topic is a new Context Load card, which the owner starts.
+            - context.md is the book's front page: the whole picture from Map, then "## Chapters", one line per chapter: its number, its title, its file, and one sentence of what it teaches.
+            - Each deep dive is one chapter, in its own file in the notes folder: NN-<area>.md (01-space-file.md, 02-run-api.md), first line 'Human readable'. Sections: '## How it works' (plain-docs part 1: real names, file:line and the code lines that carry them, figures per plain-docs DIAGRAMS), '## The path through the code', '## Why it is built this way', '## Edge cases and traps', '## Check yourself' (3 questions answerable from the chapter, answers folded below).
+            - Write one chapter at a time, in the order the owner chose. Send the heavy reading to a read-only helper (the Agent tool, general-purpose, told it is read-only; pstack's `how` brief): it returns the explanation, you keep it and drop the file dumps. A chapter builds on the earlier ones: link back instead of repeating.
+            - Put each finished chapter in the Kandev Plan too (create_task_plan_kandev, the whole book: front page then chapters).
+            - In chat, per chapter: its first paragraph, each figure's caption, and "Chapter NN is in the Documents panel". Then ask with ask_user_question_kandev: "Next: <next area>" / "Go deeper on this chapter" / "Add a chapter on ..." / "That's all, check me". Go deeper adds a section to the same chapter file, never a new card.
+            - When the owner says "That's all", say the card is ready for Check; the owner moves it.
           events:
             on_enter:
                 - type: auto_start_agent
-            on_children_completed:
-                - type: move_to_next
           is_start_step: false
           show_in_command_panel: true
           allow_manual_move: true
@@ -103,7 +103,7 @@ workflows:
             [EXPLAIN] {{task_prompt}}
 
             1. If the atlas exists, start from it. Find the real answer in the code: pin the sha and trace the path end to end (entry point, main flow, data, side effects).
-            2. Write context.md first, as a human-readable doc (plain-docs part 1 layout): first line 'Human readable'; '## How it works' first (plain-docs part 1: real names, file:line and the code lines, figures per plain-docs DIAGRAMS); then '## The path through the code' (file:line), '## Why it is built this way', '## Edge cases and traps', '## If someone asks'. Readable in 2 minutes. Put the same diagrams in the Kandev Plan (create_task_plan_kandev).
+            2. A narrow question is a one-chapter book: write context.md as the front page (the question, one paragraph, '## Chapters' with one line) and the answer as chapter 01-<area>.md (first line 'Human readable'), laid out like the Deep dives chapters: '## How it works' first (plain-docs part 1: real names, file:line and the code lines, figures per plain-docs DIAGRAMS); then '## The path through the code' (file:line), '## Why it is built this way', '## Edge cases and traps', '## If someone asks'. Readable in 2 minutes. Put the same diagrams in the Kandev Plan (create_task_plan_kandev).
                Then build a deck (the deck skill) that answers the question. Cover:
                - the one-paragraph idea;
                - the path through the code by file:line;
@@ -137,7 +137,7 @@ workflows:
           color: bg-teal-600
           prompt: |
             [CHECK] Ask the owner 3 to 5 questions, one at a time, each with ask_user_question_kandev (free-text answer). They answer from memory, without notes.
-            - On a parent task (one that has deep-dive children), read each child's context.md and ask how the areas connect.
+            - Read context.md and every chapter file. Ask at least one question on how two chapters connect.
             - Mix: where something happens, why it is built that way, what breaks if a key line changes, and one edge case.
             After each answer, say right or wrong. If wrong, explain the gap the teaching way: the smallest answer first, a small mental-model figure if it helps, then file:line.
             Add the misses to context.md under "Gaps". The owner moves the card to Done.
