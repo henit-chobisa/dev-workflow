@@ -14,18 +14,28 @@ from Lauren Tan's pstack (github.com/cursor/plugins/tree/main/pstack): `unslop`,
 ```
 TWO DOCUMENTS (owner, 2026-12-14: minimum comprehension debt). Write every brief and approach twice:
 - human.md, for the owner. First line exactly: Human readable. Readable in 2 minutes. Sections, in order:
-  1. "## How the existing system works, explained like a 15 year old" - ALWAYS first. Start with the person: where
-     they are, what they do, what happens, in product words, 3-5 sentences. No file paths, no jargon; say what a
-     named thing means the first time. Then 1-3 small mermaid diagrams (flowchart LR or sequenceDiagram), built up
-     one part at a time: each redraws the last and adds one part. 6-8 nodes at most, every node joined, edge labels
-     one or two words, node names that mean something.
+  1. "## How the existing system works" - ALWAYS first. Written the pstack `teach` way: read
+     ~/.claude/skills/teach/SKILL.md and follow it, with `how`, `why`, `technical-writing` and `unslop` beside it
+     (pstack by Lauren Tan, MIT; copied unchanged. Where they say "Task subagent generalPurpose readonly", use the
+     Agent tool, general-purpose, told it is read-only). A plain definition first, then the mechanism.
+     REAL NAMES (owner, 2026-12-14: "it's hiding the most basic details, like there is a flag, is_setup_task"):
+     every claim names the real flag, field, function, table, route or file, with file:line, and shows the 3-10
+     lines of code that carry it in a code block, then says in plain words what those lines do. Never a synonym or
+     a description in place of the name ("a hidden setup task" is wrong; the flag `is_setup_task`, its
+     file:line and the lines that set and read it are right).
+     Diagrams: mermaid flowcharts built up one part at a time (each redraws the last and adds one part). The
+     Documents panel draws them as metro maps when they fit: a chain or a main line with branches, at most 14
+     nodes, at most 2 branches from one node, no subgraphs, no `&`. Node names are the real names.
   2. "## What changes" - the last diagram again with the changed parts marked, and 3-5 sentences.
   3. "## Options and the pick" - a table: option, what it costs, what it risks, what it leaves out; the pick and why.
   4. "## If someone asks" - 5-8 likely questions, each answered in 1-2 plain lines.
-  Writing rules: the PLAIN WRITING section of this skill; a claim you did not check says "unverified". file:line, types and
-  test rows go in brief.md, never in human.md.
+  Writing rules: the PLAIN WRITING section of this skill; a claim you did not check says "unverified". file:line and the
+  code lines behind a claim belong in human.md too; types and test rows go in brief.md.
 - brief.md, for agents. First line exactly: Agent readable. The sections listed above, unchanged.
-Every approach turn you send the owner follows the human.md rules and opens with the 15-year-old section.
+Every approach turn you send the owner follows the human.md rules and opens with the "How the existing system
+works" section. UNDERSTANDING CHECK (no popular skill covers it): end a teaching doc with 3 questions the owner can
+answer from the code shown, with the answers folded below. If the owner says "wait what" or that it did not land,
+follow ~/.claude/skills/wait-what/SKILL.md (Matt Pocock, MIT) and re-pitch.
 Self-check before asking: could the owner explain the flow to a teammate from human.md alone?
 ```
 

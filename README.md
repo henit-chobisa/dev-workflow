@@ -38,7 +38,7 @@ The other workflows:
 | Folder | Contents |
 |---|---|
 | `workflows/` | One Kandev export file per workflow (`dev-loop.yml`, `lead.yml`, `pr-review.yml`, `context-load.yml`, `utility.yml`). There is also one folder per workflow with each step's prompt as markdown, so you can read them here. |
-| `skills/` | My Claude Code skills: `create-spec`, `implement-spec`, `outside-review`, `stack-restack`, `blog-jury`, `deck`, `plain-docs` (human-readable docs, plain writing, comment pass and decision log, adapted from Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack)). |
+| `skills/` | My Claude Code skills: `create-spec`, `implement-spec`, `outside-review`, `stack-restack`, `blog-jury`, `deck`, `plain-docs` (human-readable docs, plain writing, comment pass and decision log, adapted from Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack)); `how`, `why`, `teach`, `technical-writing` and `unslop`, copied unchanged from [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT); `wait-what`, copied unchanged from Matt Pocock's [skills](https://github.com/mattpocock/skills) (MIT). |
 | `plugins/` | My Kandev plugins: accounts (switch Claude accounts at the usage limit), agents-by-step, board (board restyle), dbviewer, documents, editor-nav, keep-awake, and the koala theme. |
 | `scripts/` | `heavy` + `heavy-run` (one heavy test or build job at a time, with a time limit) and `kandev-pr-watch.py` + `kandev-ws.mjs` (the watcher for the Waiting for Merge column). |
 | `docs/working-style.md` | The standing rules that the workflows enforce. |

@@ -9,7 +9,7 @@ workflows:
         - Read only. Never edit, commit, push or post.
         - Notes go in ~/Documents/projects/factory/{task_id}/ (create it if missing). The repo atlas, which is shared across tasks, lives in ~/Documents/projects/factory/atlas/<repo>/.
         - Cite file:line at the exact sha you read.
-        - Load skill plain-docs and follow its parts 1 and 2 (owner, 2026-12-14: minimum comprehension debt). Every explanation opens with "How it works, explained like a 15 year old": the person, what they do and what happens, in product words, no file paths. Then small mermaid diagrams (Kandev draws them in the chat and in the Plan tab), built up one part at a time: each redraws the last and adds one part, 6-8 nodes at most. Then the path through the code by file:line, then the edge cases.
+        - Load skill plain-docs and follow its parts 1 and 2 (owner, 2026-12-14: minimum comprehension debt). Every explanation opens with "How it works", written the pstack teach way (read ~/.claude/skills/teach/SKILL.md, with how, why, technical-writing and unslop beside it): a plain definition first, then the mechanism. REAL NAMES (owner, 2026-12-14: "it's hiding the most basic details, like there is a flag, is_setup_task"): every claim names the real flag, field, function, table or file with file:line and shows the 3-10 lines of code that carry it, then says in plain words what they do. Never a synonym in place of the name. Then flowcharts (Kandev draws them as metro maps in the chat and in the Plan tab), built up one part at a time: each redraws the last and adds one part; at most 14 nodes, at most 2 branches from one node, no subgraphs. Then the edge cases. End with 3 questions the owner can answer from the code shown. If the owner says "wait what", re-pitch per ~/.claude/skills/wait-what/SKILL.md.
         - Teach, don't dump (pstack's teach skill, by Lauren Tan): give the smallest complete answer first, then stop; add layers only when the owner asks. State the concrete mechanism, never a metaphor. No claim you did not check in the code; mark an inference as "unverified".
         - Ask the owner with ask_user_question_kandev, one question per turn.
         - Never print env files, keys or tokens.
@@ -45,7 +45,7 @@ workflows:
                - the glossary;
                - a reading order.
                Stamp it with the sha.
-            2. Tour: first the 15-year-old picture of the whole system, in context.md and in the Kandev Plan (create_task_plan_kandev): 3 to 5 plain sentences and a mermaid diagram built up one part at a time, showing the parts and the 3 to 5 flows that matter. Then a short deck (at most 8 slides) for the walk through the code by file:line and where the complexity lives.
+            2. Tour: first the "How it works" picture of the whole system (plain-docs part 1: real names with file:line), in context.md and in the Kandev Plan (create_task_plan_kandev): 3 to 5 plain sentences and a mermaid diagram built up one part at a time, showing the parts and the 3 to 5 flows that matter. Then a short deck (at most 8 slides) for the walk through the code by file:line and where the complexity lives.
             3. Ask the owner which areas to go deep on with ask_user_question_kandev, and suggest an order. They move the card to Deep dives.
           events:
             on_enter:
@@ -103,7 +103,7 @@ workflows:
             [EXPLAIN] {{task_prompt}}
 
             1. If the atlas exists, start from it. Find the real answer in the code: pin the sha and trace the path end to end (entry point, main flow, data, side effects).
-            2. Write context.md first, as a human-readable doc (plain-docs part 1 layout): first line 'Human readable'; '## How it works, explained like a 15 year old' first, with mermaid diagrams built up one part at a time; then '## The path through the code' (file:line), '## Why it is built this way', '## Edge cases and traps', '## If someone asks'. Readable in 2 minutes. Put the same diagrams in the Kandev Plan (create_task_plan_kandev).
+            2. Write context.md first, as a human-readable doc (plain-docs part 1 layout): first line 'Human readable'; '## How it works' first (plain-docs part 1: real names, file:line and the code lines, flowcharts built up one part at a time); then '## The path through the code' (file:line), '## Why it is built this way', '## Edge cases and traps', '## If someone asks'. Readable in 2 minutes. Put the same diagrams in the Kandev Plan (create_task_plan_kandev).
                Then build a deck (the deck skill) that answers the question. Cover:
                - the one-paragraph idea;
                - the path through the code by file:line;
