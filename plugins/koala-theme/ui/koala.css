@@ -369,3 +369,9 @@ html:not(#kw-blog):not(.dark) [data-agent-message-body] .markdown-body>:is(p,ul,
 html:not(.dark) .markdown-body :is(table,th,td){font-size:12.8px}
 html:not(#kw-blog):not(.dark) [data-lead-chat] [data-agent-message-body] .markdown-body > *,
 html:not(#kw-blog):not(.dark) [data-testid="session-chat"] [data-agent-message-body] .markdown-body > *{max-width:none !important}
+/* Card header in the blog's reading style too (owner, 2026-12-14). */
+html:not(#kw-blog):not(.dark) [data-testid="lead-chat-header"] h1{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace !important;font-size:1.5rem !important;font-weight:700 !important;line-height:1.3 !important;color:#1F4E79 !important;letter-spacing:-.01em !important}
+html:not(#kw-blog):not(.dark) [data-testid="lead-chat-header"] :is([data-testid="lead-chat-properties"],[data-testid="lead-chat-goal"],[data-testid="lead-chat-instructions"],[data-testid="lead-chat-instructions-toggle"]),
+html:not(#kw-blog):not(.dark) [data-testid="lead-chat-header"] [data-testid="lead-chat-goal"] *,
+html:not(#kw-blog):not(.dark) [data-testid="lead-chat-header-bar"]{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace !important}
+html:not(#kw-blog):not(.dark) [data-testid="lead-chat-header"] [data-testid="lead-chat-goal"]{font-size:13.6px !important;line-height:1.6 !important}
