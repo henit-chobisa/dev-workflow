@@ -9,7 +9,9 @@ workflows:
         - Read only. Never edit, commit, push or post.
         - Notes go in ~/Documents/projects/factory/{task_id}/ (create it if missing). The repo atlas, which is shared across tasks, lives in ~/Documents/projects/factory/atlas/<repo>/.
         - Cite file:line at the exact sha you read.
-        - Explain the way a senior teammate would at a whiteboard: the idea first, then the path through the code, then the edge cases. No filler, and no claim you did not check in the code.
+        - Load skill plain-docs and follow its parts 1 and 2 (owner, 2026-12-14: minimum comprehension debt). Every explanation opens with "How it works, explained like a 15 year old": the person, what they do and what happens, in product words, no file paths. Then small mermaid diagrams (Kandev draws them in the chat and in the Plan tab), built up one part at a time: each redraws the last and adds one part, 6-8 nodes at most. Then the path through the code by file:line, then the edge cases.
+        - Teach, don't dump (pstack's teach skill, by Lauren Tan): give the smallest complete answer first, then stop; add layers only when the owner asks. State the concrete mechanism, never a metaphor. No claim you did not check in the code; mark an inference as "unverified".
+        - Ask the owner with ask_user_question_kandev, one question per turn.
         - Never print env files, keys or tokens.
       steps:
         - name: Question
@@ -43,8 +45,8 @@ workflows:
                - the glossary;
                - a reading order.
                Stamp it with the sha.
-            2. Tour: a short deck (at most 8 slides) of the big picture: the shape of the system, the 3 to 5 flows that matter, and where the complexity lives.
-            3. Ask the owner which areas to go deep on, and suggest an order. They move the card to Deep dives.
+            2. Tour: first the 15-year-old picture of the whole system, in context.md and in the Kandev Plan (create_task_plan_kandev): 3 to 5 plain sentences and a mermaid diagram built up one part at a time, showing the parts and the 3 to 5 flows that matter. Then a short deck (at most 8 slides) for the walk through the code by file:line and where the complexity lives.
+            3. Ask the owner which areas to go deep on with ask_user_question_kandev, and suggest an order. They move the card to Deep dives.
           events:
             on_enter:
                 - type: auto_start_agent
@@ -101,13 +103,14 @@ workflows:
             [EXPLAIN] {{task_prompt}}
 
             1. If the atlas exists, start from it. Find the real answer in the code: pin the sha and trace the path end to end (entry point, main flow, data, side effects).
-            2. Build a deck (the deck skill) that answers the question. Cover:
+            2. Write context.md first, as a human-readable doc (plain-docs part 1 layout): first line 'Human readable'; '## How it works, explained like a 15 year old' first, with mermaid diagrams built up one part at a time; then '## The path through the code' (file:line), '## Why it is built this way', '## Edge cases and traps', '## If someone asks'. Readable in 2 minutes. Put the same diagrams in the Kandev Plan (create_task_plan_kandev).
+               Then build a deck (the deck skill) that answers the question. Cover:
                - the one-paragraph idea;
                - the path through the code by file:line;
                - why it is built this way;
                - the edge cases and traps;
                - where to look next.
-            3. Write context.md: the answer in 15 lines or fewer, with file:line refs.
+            3. Keep context.md and the deck in step: the deck walks the code, context.md is what the owner keeps.
             4. Answer the owner's questions, and update the deck and context.md when they find a gap.
             The owner moves the card to Check.
           events:
@@ -133,10 +136,10 @@ workflows:
           position: 4
           color: bg-teal-600
           prompt: |
-            [CHECK] Ask the owner 3 to 5 questions, one at a time. They answer from memory, without notes.
+            [CHECK] Ask the owner 3 to 5 questions, one at a time, each with ask_user_question_kandev (free-text answer). They answer from memory, without notes.
             - On a parent task (one that has deep-dive children), read each child's context.md and ask how the areas connect.
             - Mix: where something happens, why it is built that way, what breaks if a key line changes, and one edge case.
-            After each answer, say right or wrong. If wrong, explain the gap with file:line.
+            After each answer, say right or wrong. If wrong, explain the gap the teaching way: the smallest answer first, a small diagram if a flow is involved, then file:line.
             Add the misses to context.md under "Gaps". The owner moves the card to Done.
           events:
             on_enter:
