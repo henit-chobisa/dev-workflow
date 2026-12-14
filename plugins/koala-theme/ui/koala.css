@@ -363,7 +363,9 @@ html:root:not(.dark) .monaco-editor .sticky-widget { box-shadow: 0 1px 0 #e2e0dc
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2")}
 html:not(#kw-blog):not(.dark) .markdown-body,
 html:not(#kw-blog):not(.dark) [data-lead-chat] [data-agent-message-body] .markdown-body{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace !important;font-size:13.6px !important;line-height:1.6 !important}
-html:not(.dark) .markdown-body :is(h1,h2,h3,h4){font-weight:700;letter-spacing:-.01em}
+html:not(#kw-blog):not(.dark) [data-agent-message-body] .markdown-body :is(h1,h2){font-size:1.35rem !important;font-weight:700 !important;line-height:1.3 !important;color:#1F4E79 !important;letter-spacing:-.01em;border-bottom:1px solid #d9d6cf;padding-bottom:.4rem;margin:1.5rem 0 .75rem !important}
+html:not(#kw-blog):not(.dark) [data-agent-message-body] .markdown-body :is(h3,h4){font-size:1.1rem !important;font-weight:700 !important;line-height:1.35 !important;color:#1F4E79 !important;margin:1.25rem 0 .5rem !important}
+html:not(#kw-blog):not(.dark) [data-agent-message-body] .markdown-body>:is(p,ul,ol){text-align:left !important}
 html:not(.dark) .markdown-body :is(table,th,td){font-size:12.8px}
 html:not(#kw-blog):not(.dark) [data-lead-chat] [data-agent-message-body] .markdown-body > *,
 html:not(#kw-blog):not(.dark) [data-testid="session-chat"] [data-agent-message-body] .markdown-body > *{max-width:none !important}

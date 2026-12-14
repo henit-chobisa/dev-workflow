@@ -21,8 +21,9 @@ TWO DOCUMENTS (owner, 2026-12-14: minimum comprehension debt). Write every brief
      REAL NAMES (owner, 2026-12-14: "it's hiding the most basic details, like there is a flag, is_setup_task"):
      every claim names the real flag, field, function, table, route or file, with file:line, and shows the 3-10
      lines of code that carry it in a code block, then says in plain words what those lines do. Never a synonym or
-     a description in place of the name ("a hidden setup task" is wrong; the flag `is_setup_task`, its
-     file:line and the lines that set and read it are right).
+     a description in place of the name ("a hidden setup task" is wrong; the real flag or column the code
+     checks at the sha you read, with its file:line and the lines that set and read it, is right. Names move
+     between branches: `is_setup_task` on some, `SpaceTask.kind == SpaceTaskKind.SETUP` on others).
      Diagrams: see DIAGRAMS below. A teaching figure is an Excalidraw mental model, not a flowchart.
   2. "## What changes" - the last diagram again with the changed parts marked, and 3-5 sentences.
   3. "## Options and the pick" - a table: option, what it costs, what it risks, what it leaves out; the pick and why.
@@ -60,6 +61,13 @@ DIAGRAMS. A figure teaches one mental model: what holds what, what decides what,
 9. Mermaid only for a true sequence of steps or a state machine (stateDiagram-v2, drawn as a metro line). Never a
    flowchart to explain how something works.
 Palette: fills #F0EEEA, strokes #C9C5BE, one accent #1F4E79 for the thing the figure is about.
+Excalidraw skeleton elements, as tested in the Documents panel (2026-12-14):
+- Give every element x, y, width and height. Give every arrow x, y and points ([[0,0],[dx,dy]]) as well as
+  start/end ids: ids alone bind it but leave it at (0,0).
+- A container's title is a separate text element at its top-left, not the rectangle's label (a label sits in
+  the middle and hits the boxes inside).
+- On a short horizontal arrow, put the words in a text element about 30px above the line, not the arrow label.
+- Use "strokeStyle":"dashed" for a refusal or a way back. Text 18px; a file snippet in fontFamily 3 (mono).
 ```
 
 ## 2. Plain writing
