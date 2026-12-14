@@ -375,3 +375,7 @@ html:not(#kw-blog):not(.dark) [data-testid="lead-chat-header"] :is([data-testid=
 html:not(#kw-blog):not(.dark) [data-testid="lead-chat-header"] [data-testid="lead-chat-goal"] *,
 html:not(#kw-blog):not(.dark) [data-testid="lead-chat-header-bar"]{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace !important}
 html:not(#kw-blog):not(.dark) [data-testid="lead-chat-header"] [data-testid="lead-chat-goal"]{font-size:13.6px !important;line-height:1.6 !important}
+/* Calm inline code (owner, 2026-12-14: "the box that comes, it takes all the calm out"): no box, quiet colour. */
+html:not(#kw-blog):not(.dark) .markdown-body :not(pre) > code,
+html:not(#kw-blog):not(.dark) [data-lead-chat] .markdown-body :not(pre) > code,
+html:not(#kw-blog):not(.dark) .markdown-body code:not(pre code){background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;border-radius:0 !important;font-size:1em !important;font-weight:400 !important;color:#6B3A2E !important}
