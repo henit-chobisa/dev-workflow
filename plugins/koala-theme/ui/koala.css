@@ -365,3 +365,5 @@ html:not(#kw-blog):not(.dark) .markdown-body,
 html:not(#kw-blog):not(.dark) [data-lead-chat] [data-agent-message-body] .markdown-body{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace !important;font-size:13.6px !important;line-height:1.6 !important}
 html:not(.dark) .markdown-body :is(h1,h2,h3,h4){font-weight:700;letter-spacing:-.01em}
 html:not(.dark) .markdown-body :is(table,th,td){font-size:12.8px}
+html:not(#kw-blog):not(.dark) [data-lead-chat] [data-agent-message-body] .markdown-body > *,
+html:not(#kw-blog):not(.dark) [data-testid="session-chat"] [data-agent-message-body] .markdown-body > *{max-width:none !important}

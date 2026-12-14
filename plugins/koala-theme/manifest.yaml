@@ -1,6 +1,6 @@
 id: "koala-theme"
 api_version: 2
-version: "0.1.3"
+version: "0.1.4"
 display_name: "Koala Theme"
 description: "Light = Koala Hyderabad (paper). Dark = your deck black theme (~/.deck/config.toml)."
 author: "local"
