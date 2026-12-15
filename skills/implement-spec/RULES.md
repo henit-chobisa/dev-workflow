@@ -24,6 +24,18 @@ R6  Names are domain words (no `id_map`, `memo`, `pack`, `shells`, one-letter na
 R7  Docs, help text or comments in the diff that claim something the code does not do.
 R8  Files marked "delete before merge", notes or scratch files inside the diff.
 R9  Output order: a response or printed list built from set or map iteration with no sort.
+R10 Slop comments: a comment that repeats what the next line says, or narrates the change ("now we", "added",
+    "updated to", "new:").
+R11 Guards for states that cannot happen: a try/except, null check or fallback around a call that cannot fail or
+    be empty there, with no caller that needs it.
+R12 Wrappers that only forward: a new function whose whole body calls one other function with the same arguments.
+R13 Copy this, not that: a new copy of a pattern that the card's brief.md names under "not that" (the lead passes
+    the lines; skip when there are none).
+
+## Repeated mistakes (ours only; never committed to any repo)
+When a review (pre-review, the outside reviewer or the owner) finds the same mistake a second time, the lead adds a line here,
+`M<n>  <the rule>  (found in <PR>, <PR>)`. Check every M line on every diff: a new instance in the diff is a break.
+Old copies outside the diff are not, so the slop can only shrink.
 
 ## your-api rules (`<OVERLAY>` = your-api)
 P1  Views read top to bottom as named steps; inline comprehensions, raw SQL and payload plumbing in a view are a

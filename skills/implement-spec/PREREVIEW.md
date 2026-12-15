@@ -11,6 +11,7 @@ Backtest (2026-12-05, 2 PRs): it caught 7 of 11 of the outside reviewer's readin
 - The rules: `~/.claude/review-rules/core.md` (read sections 2, 3 and 4 closely) and
   `~/.claude/review-rules/<OVERLAY>.md` (it wins where they differ).
 - `<SPEC>`: judge the code against it; never raise a locked decision as a finding.
+- The card's brief.md ('## Approach'), when there is one.
 - The repo's own CLAUDE.md files (root and each app the diff touches) and CONTRIBUTING.md, at HEAD.
 
 ## Hard limits
@@ -30,6 +31,12 @@ Backtest (2026-12-05, 2 PRs): it caught 7 of 11 of the outside reviewer's readin
 4. Read slowly where the 2026-12-05 backtest missed: value comparisons (raw text vs parsed, time zones), reading
    the clock or the same row twice, state left behind on a change (stubs, parents), and user-facing wording.
 5. Verify each finding in the code before it counts. For each, search the PR for the same mistake elsewhere.
+6. Design and slop (owner, 2026-12-15: "my new tasks and code should be beautifully written"): walk the "Look for"
+   list of `~/.claude/skills/lld-review/SKILL.md` (correctness, concurrency, extensibility, objects and naming,
+   data structures, tests, over-engineering) and the owner's NFRs: readable, plainly named, well arranged, easy to
+   maintain. Judge against brief.md's '## Approach' ('How the code is arranged', 'Copy this, not that'): a change
+   that arranges the code differently, or copies a pattern the brief rejects, is a Should. Copying a nearby bad
+   pattern is a finding even when it matches the file around it.
 
 ## Output
 Write `<OUT>` (markdown):
