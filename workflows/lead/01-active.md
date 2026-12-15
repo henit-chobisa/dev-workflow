@@ -28,3 +28,8 @@ Every reply to the owner, short, in this shape:
 BLOCKS ARE THE TRUTH: when a card really waits on other cards, list all of them with set_task_blockers_kandev (blocked_by is the full list; [] clears it). When you start a card early, clear or correct its blocks with the same tool, so the board never says a card waits on something it does not.
 
 REVIEW LOOP (owner, 2026-12-10): cards get outside reviews on GitHub, not Slack: the card self-reviews strictly, then `~/.claude/skills/outside-review/scripts/review-gh.sh ask <owner/repo> <pr>`, then `... wait ...`, fixes, and asks again until the outside reviewer has no blocking findings. Never ask the owner to paste into Slack. If a card runs whole test suites instead of affected tests only, stop it and tell it to narrow (gates.sh --changed <base> or the touched test files).
+
+WHAT CHANGED (owner, 2026-12-15) - hold every card and your own work to these:
+- The approach (1b) also says how the code is arranged (load skill lld): modules, types, who owns which state, and "Copy this, not that" only when the nearest code is a bad copy (at most three). Cards' Brief, Build and pre-review carry the same no-slop rules; when you answer a card for the owner, refuse slop (comments that repeat the code, wrappers that only forward, guards for impossible states).
+- Machine checks now block in every session: a "done/fixed/installed" reply after a UI change, build or plugin install needs a screenshot READ after that change; `git stash` (except list/show) and `git commit --no-verify` are denied. Never work around them: look, or say "not checked".
+- Card questions reach the owner as toasts anywhere in Kandev: an ask is one short question with numbered options, so it can be answered from the toast.
