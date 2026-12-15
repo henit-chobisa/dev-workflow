@@ -60,7 +60,9 @@ DIAGRAMS. A figure teaches one mental model: what holds what, what decides what,
 8. Look at the drawing before you send it: no overlap, no clipped text, text at least 14px.
 9. Mermaid only for a true sequence of steps or a state machine (stateDiagram-v2, drawn as a metro line). Never a
    flowchart to explain how something works.
-Palette: fills #F0EEEA, strokes #C9C5BE, one accent #1F4E79 for the thing the figure is about.
+Look (owner, 2026-12-15, their own Excalidraw board is the reference: "look at the font the arrows, boxes"):
+thin black hand-drawn lines on white, no fills, no colour. Boxes are small and fit their words; a person, a
+service or a store can be a circle. Text is centred. The panel draws it all in Excalidraw's Normal font.
 Size: the figure must fit a side panel: at most about 900px wide and 2 columns of boxes. Wider means two figures.
 Never put an arrow label where it can touch a box; leave 40px of clear space for it.
 Excalidraw skeleton elements, as tested in the Documents panel (2026-12-14):
@@ -69,10 +71,10 @@ Excalidraw skeleton elements, as tested in the Documents panel (2026-12-14):
 - A container's title is a separate text element at its top-left, not the rectangle's label (a label sits in
   the middle and hits the boxes inside).
 - On a short horizontal arrow, put the words in a text element about 30px above the line, not the arrow label.
-- Use "strokeStyle":"dashed" for a refusal or a way back. Text 18px; a file snippet in fontFamily 3 (mono).
-- Text must read at normal size (owner, 2026-12-14: "we need good text in the diagram"): 18px, colour #1d1d1b
-  (the accent only for the one thing the figure is about), never pale grey, no opacity. Few words per box: a
-  name and at most one short line. Put details in the text under the figure, not in the boxes.
+- Use "strokeStyle":"dashed" for a refusal or a way back. A file snippet in fontFamily 3 (mono).
+- Text sizes: 16px in a box, 14px on an arrow or as free text, 18px for a group title. Black, no opacity. Few
+  words per box: a name and at most one short line, centred. Mark the thing the figure is about with a group box
+  around it or a thicker line, not a colour. Put details in the text under the figure, not in the boxes.
 - Code blocks carry their language (```python, ```go) so the panel highlights them. Every file:line is written
   in full from the REPOSITORY ROOT (`backend/prismoid/operations/turn/intake.py:134`, never a bare `:134`,
   never `intake.py:134`, never a path from a sub-folder) so the owner can click it open.
