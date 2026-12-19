@@ -121,6 +121,7 @@ workflows:
             - A group that scored >= 9 gets a closed check only: one fresh subagent reads the fixes that touch its area and answers yes or no per fix. It does not look for new issues.
             - A group under 9 runs again as a FRESH subagent of the same focus (never resumed, blind to earlier rounds), on the whole spec.
             Start all of a round's agents in parallel. At most 3 rounds; still under 9 after round 3: stop and ask the owner with the scores and the open findings.
+            TESTS FIRST (owner, 2026-12-19; create-spec 3d): Part B's Contract is the stub signatures and its Tests a one-line table (TN.x | who hits it | what they see | requirement), user-reachable rows only: no unit tests of internal helpers, no duplicates, no rows a refactor breaks with nothing a user sees. Juries read the signatures and the table, never test bodies; group C cuts bloat rows. Tier 1, after the pass: write the test bodies (red), commit and push them, then list their repo-relative paths in $(git rev-parse --git-dir)/locked-tests, one per line. The builder cannot change those files; a change needs the Lead.
             Write spec-review.md: scores per group per round, kept, dropped (and why), fixed, build details. Then step_complete_kandev.
           events:
             on_enter:
