@@ -5,8 +5,8 @@ description: Build a juried spec into a branch ready for outside review — brie
 
 # implement-spec
 
-The juried spec is the contract. A shape plus a decision jury is NOT a spec: no build starts without a
-create-spec spec that passed its Opus jury (owner, 2026-11-17).
+The juried spec is the contract: core.md plus one file per task (create-spec). No build starts without a spec
+that passed its three-juror Opus jury (owner, 2026-11-17; layout 2026-12-20).
 
 The loop (owner, 2026-11-17): **build → tip gates → real-server e2e → PR → outside-review → fix → … until READY.**
 Before the PR goes to the outside reviewer, two blind passes run in parallel: a Haiku agent checks the fixed rule list
@@ -17,19 +17,35 @@ We keep what only we can do: the build and fixes, real-server e2e, fake fidelity
 answering open GitHub comments.
 
 ## Roles
+In a Kandev Build card you are the builder; the Lead is the card's parent (ask it with ask_parent_question_kandev).
 - **Lead** (you): decides, briefs, reads only ≤ 10-line reports. Never writes large diffs or reads transcripts.
-- **Builder / fixer** (Opus 5.5, owner 2026-12-09): one per PR (or two small PRs). Each review round gets a FRESH fixer with a brief
-  file (findings, branch and head sha, Part B path): a resumed agent re-reads its whole history on every call
-  (resumed fixers cost 9–28M tokens each, 2026-12-05). Resume only to finish a round a usage limit cut off.
+- **Builder / fixer** (Opus 5.5, owner 2026-12-09): one per PR (or two small PRs). Later review rounds RESUME the PR's builder (owner,
+  2026-12-16: "prefer resumed builder") with a brief file (findings, branch and head sha, spec folder path).
   Never one agent across a whole stack.
 - Lookups and file reading go to Haiku `scout` agents; keep their short answers, not the files.
 - Every brief is a file or a precise prompt. Every report ≤ 10 lines; full output goes to a file.
 
 ## 1. Build (Opus 5.5 builder)
 Brief = the spec path + CLAUDE.md/CONTRIBUTING.md + these rules:
-- Build Part B only; stop and report when the code contradicts the spec; add nothing unlisted.
+- Build the tasks in order, T1 first; each wraps the one before (owner, 2026-12-20). A task is done when its case
+  rows pass, its 'E after' system cases pass on the real server, and its '## Note (after)' is written: done (with the
+  commit), decided, assumed, pending. An assumed line that touches a Locked line, an Interface or what a user sees,
+  or a pending line that points at no later task or Out of scope, goes to the Lead; wait only if the next task
+  rests on it.
+- Follow each task's Pattern, Pieces, Wiring and Don'ts. A case rated 3 gets the simplest handling (no new queue,
+  retry, lock, cache or layer); a case in Not handled gets no code.
+- Ask first, always: a new dependency, a new framework, a new layer or service. Plus the task's own Ask first lines.
+- Disagree with a SIMPLER or ABSTRACT decision, or a reviewer's simplification? Argue in 1-2 lines to the Lead; the
+  Lead decides; record it under 'decided' in the task's Note.
+- Stop and report when the code contradicts the spec; add nothing unlisted.
 - Plain commits on top. No fixup/autosquash, no "one commit per change", NO per-commit build/test checks — PRs are
   squash-merged, only the head lands. No co-author or assistant trailer, whatever the session's attribution says.
+- Locked tests (owner, 2026-12-19): files listed in `$(git rev-parse --git-dir)/locked-tests` were written by
+  the Design step after the jury passed, from the juried case rows. Locked tests cover every task and start red: while building T<n>, only the rows of T1…T<n> must pass; a red row of a later task (its name or row id carries the task) is expected and never a gate failure to fix (mid-build gates count as green when their only failures are
+  later tasks' locked rows; the tip run must be fully green). A wrong locked test goes to the Lead. Make them pass; never edit, move or delete them (agent-guard blocks it). If one is wrong,
+  or a new row is needed, say so in the report with the reason; the Lead decides and edits the list. A task is done per the rule above; the build is done when the last task is
+  done, the tip gates pass and the final e2e passes. LoveLace READY ends the PR, not the build. New rows are user-reachable only (a user action, an
+  API call, a CLI command), never tests of internal helpers.
 - Lean tests: one table per behaviour family; a fix adds a ROW to an existing table, never a new test function;
   each user-facing message pinned once; cmd-level tests only for exit codes, stdout/stderr and wiring.
 - Every behaviour row fails when its fix is reverted: before reporting, the builder runs
@@ -38,7 +54,7 @@ Brief = the spec path + CLAUDE.md/CONTRIBUTING.md + these rules:
 - A permission/secret fix covers every sibling path (workspace and project, POST and PATCH, every log line).
 - Never key behaviour on an OAuth scope string; use plain plan fields.
 - Follow your own output: if the output tells the user to do something next, do it in a test and plan again.
-- The fake server mirrors the real server for every rule the code depends on (the spec's fake-fidelity table).
+- The fake server mirrors the real server for every rule the code depends on.
 - Never idle (WORKING-STYLE "Never idle"): plan the queue first; long gates go to the background while the builder
   writes the next row, the report or reviews its own diff; it never ends its turn waiting and proves a job is alive
   before waiting on it. If an agent says it is waiting, check `lsof ~/.cache/heavy.lock` and `pgrep -fl lockf` before believing it.
@@ -57,14 +73,14 @@ read it, and drop only `tier: may` tests: write `D/selection.json` as `{"drop": 
 reason per drop (no reason = kept; `must` is never dropped). Then run gates with the same `--logdir`. Tip gates stay as
 above, without `--select`.
 
-## 2b. No mutation testing (owner, 2026-11-27)
-Gremlins runs filled the Go build cache (61 GB) and stalled both machines. A row proves it can fail by a hand
-revert of the line it guards, run on that package only. `scripts/mutate_diff.sh` is retired.
+## 2b. No mutation testing (owner, 2026-11-27: it filled the build cache). A hand revert of the guarded line proves a row.
 
-## 3. Real-server e2e (Sonnet runner, never the builder)
+## 3. Real-server e2e
+Per task, the builder runs that task's 'E after' cases as its live check (one stack kept up across tasks). After the
+last task, a Sonnet runner (never the builder) runs every system case plus the list below.
 - First check the server runs the branch's server commit (a `--noreload` server kept stale code once).
 - Run with an OAuth login AND an API key (API keys skip scope checks).
-- The spec's demo, then: happy path, re-apply, partial failure + resume, Ctrl-C, wrong inputs, auth/scope, rate
+- The spec's system cases, then: happy path, re-apply, partial failure + resume, Ctrl-C, wrong inputs, auth/scope, rate
   limit, the support log (no secrets). Hostile inputs from the server, not the spec: non-admin/guest callers,
   legacy null fields, case twins, reserved/YAML-special names.
 - Shared server: own projects with a team prefix; never reset or restart it without the owner.
@@ -73,7 +89,7 @@ revert of the line it guards, run on that package only. `scripts/mutate_diff.sh`
 ## 4. Open the PR
 - Title `[TICKET] type(scope): …`; NO work-item references in the body.
 - Body in plain English (ASD-STE100, active voice): what it does, layout, behaviour, exit codes, reads, shared-code
-  changes, what was tested, what is left out on purpose. NO jury score histories. Keep it true at every push.
+  changes, what was tested, and the Not handled list from the task files (what is left out on purpose, with why). NO jury score histories. Keep it true at every push.
 - Before every push and every "ready": answer or fix each open GitHub review comment
   (`gh api repos/<repo>/pulls/<N>/comments`), then `scripts/pr_ready.py OWNER/REPO N --local <worktree>` (add
   `--stack` above the base PR) must say READY: CI green, head = what you tested, mergeable, no open thread, no junk,

@@ -29,8 +29,8 @@ R10 Slop comments: a comment that repeats what the next line says, or narrates t
 R11 Guards for states that cannot happen: a try/except, null check or fallback around a call that cannot fail or
     be empty there, with no caller that needs it.
 R12 Wrappers that only forward: a new function whose whole body calls one other function with the same arguments.
-R13 Copy this, not that: a new copy of a pattern that the card's brief.md names under "not that" (the lead passes
-    the lines; skip when there are none).
+R13 Don'ts: a change that does what a task file's '## Don'ts' line forbids. Also a new dependency, framework or
+    layer that no Lead answer allowed. The lead passes the Don'ts and Ask first lines; skip when there are none.
 
 ## Repeated mistakes (ours only; never committed to any repo)
 When a review (pre-review, the outside reviewer or the owner) finds the same mistake a second time, the lead adds a line here,

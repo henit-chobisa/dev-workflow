@@ -1,6 +1,6 @@
 ---
 name: plain-docs
-description: How Dev Loop and Lead agents write for the owner with the least comprehension debt - two documents (human.md and brief.md), the plain-writing rules, the comment pass on a diff, and the decision log. Load at the Brief/approach step, before any pre-review, and at the start of every card or Lead run.
+description: How Dev Loop and Lead agents write for the owner with the least comprehension debt - two documents (human.md for the owner, the spec folder for agents), the plain-writing rules, the comment pass on a diff, and the decision log. Load at the approach step, before any pre-review, and at the start of every card or Lead run.
 ---
 
 # Plain docs
@@ -12,7 +12,7 @@ from Lauren Tan's pstack (github.com/cursor/plugins/tree/main/pstack): `unslop`,
 ## 1. Two documents
 
 ```
-TWO DOCUMENTS (owner, 2026-12-14: minimum comprehension debt). Write every brief and approach twice:
+TWO DOCUMENTS (owner, 2026-12-14: minimum comprehension debt; spec layout 2026-12-20). Write every approach twice:
 - human.md, for the owner. First line exactly: Human readable. Readable in 2 minutes. Sections, in order:
   1. "## How the existing system works" - ALWAYS first. Written the pstack `teach` way: read
      ~/.claude/skills/teach/SKILL.md and follow it, with `how`, `why`, `technical-writing` and `unslop` beside it
@@ -29,10 +29,10 @@ TWO DOCUMENTS (owner, 2026-12-14: minimum comprehension debt). Write every brief
   3. "## Options and the pick" - a table: option, what it costs, what it risks, what it leaves out; the pick and why.
   4. "## If someone asks" - 5-8 likely questions, each answered in 1-2 plain lines.
   Writing rules: the PLAIN WRITING section of this skill; a claim you did not check says "unverified". file:line and the
-  code lines behind a claim belong in human.md too; types and test rows go in brief.md.
-- brief.md, for agents. First line exactly: Agent readable. The sections listed above, unchanged.
-Every approach turn you send the owner follows the human.md rules and opens with the "How the existing system
-works" section. UNDERSTANDING CHECK (no popular skill covers it): end a teaching doc with 3 questions the owner can
+  code lines behind a claim belong in human.md too. The spec (create-spec) holds only the pick; options live here.
+- The spec folder, for agents: core.md and one file per task, per the create-spec skill. No file:line there.
+Every approach turn you send the owner follows the human.md rules; the first one opens with the "How the existing
+system works" section, later turns only with what changed. UNDERSTANDING CHECK (no popular skill covers it): end a teaching doc with 3 questions the owner can
 answer from the code shown, with the answers folded below. If the owner says "wait what" or that it did not land,
 follow ~/.claude/skills/wait-what/SKILL.md (Matt Pocock, MIT) and re-pitch.
 Self-check before asking: could the owner explain the flow to a teammate from human.md alone?
@@ -76,14 +76,14 @@ Excalidraw skeleton elements, as tested in the Documents panel (2026-12-14):
   words per box: a name and at most one short line, centred. Mark the thing the figure is about with a group box
   around it or a thicker line, not a colour. Put details in the text under the figure, not in the boxes.
 - Code blocks carry their language (```python, ```go) so the panel highlights them. Every file:line is written
-  in full from the REPOSITORY ROOT (`backend/prismoid/operations/turn/intake.py:134`, never a bare `:134`,
+  in full from the REPOSITORY ROOT (`backend/your-app/operations/turn/intake.py:134`, never a bare `:134`,
   never `intake.py:134`, never a path from a sub-folder) so the owner can click it open.
 ```
 
 ## 2. Plain writing
 
 Applies to everything written for the owner: human.md, every approach turn, questions, card reports and PR bodies.
-Not to brief.md, spec.md or code, and never to the owner's own words.
+Not to the spec files (except core.md's Summary) or code, and never to the owner's own words.
 
 ```
 PLAIN WRITING (from pstack's unslop skill, by Lauren Tan; numbers are its rule ids). Before you send anything the
@@ -128,7 +128,7 @@ writes application code.
 ## 4. Decision log
 
 ```
-DECISION LOG (from pstack's show-me-your-work). Keep decisions.tsv in the card's factory folder (not in git).
+DECISION LOG (from pstack's show-me-your-work). Keep decisions.tsv in the card's factory folder, or the Lead's feature spec folder (not in git).
 Columns: ts, phase, decision, why, evidence, result. One row per decision point, not per action: an option picked,
 a unit finished with its check result, a pivot or revert and what triggered it, a blocker, an owner answer.
 Cells are one line. "why" is plain words (PLAIN WRITING applies). "evidence" is a pointer: commit sha, PR number,
