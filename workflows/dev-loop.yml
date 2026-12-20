@@ -39,13 +39,13 @@ workflows:
           cancel_triggers_turn_complete: false
           complete_task_on_enter: false
           stage_type: custom
-        - name: Brief
+        - name: Understand
           position: 1
           color: bg-blue-500
           prompt: |-
             HEAVY JOBS (owner, 2026-12-09, after a crash): run every test, vet, golangci-lint, playwright, pytest, just check or gates.sh command as `~/.claude/bin/heavy <command>`. Only one heavy job runs at a time on this Mac; yours waits its turn. Never start one in the background and leave it.
 
-            [BRIEF] {{task_prompt}}
+            [UNDERSTAND] {{task_prompt}}
             YOUR JOB (owner, 2026-12-20): understand the problem properly, like a mid-level engineer, and think through the cases a user will hit, as product and as engineering. The approach is already decided: the Lead agreed it with the owner and wrote it in the approach.md named in the card prompt. Read it and locked-decisions.md first; do not reopen them, and do not design a new approach.
             1. Restate the goal in your own words, and how the approach solves it.
             2. Read the code the change touches and curl the real API, at most 15 minutes, using Haiku scouts for lookups. Pin the base sha.
@@ -75,13 +75,13 @@ workflows:
           cancel_triggers_turn_complete: false
           complete_task_on_enter: false
           stage_type: custom
-        - name: Spec
+        - name: Design
           position: 2
           color: bg-green-500
           prompt: |-
             HEAVY JOBS (owner, 2026-12-09, after a crash): run every test, vet, golangci-lint, playwright, pytest, just check or gates.sh command as `~/.claude/bin/heavy <command>`. Only one heavy job runs at a time on this Mac; yours waits its turn. Never start one in the background and leave it.
 
-            [SPEC] {{task_prompt}}
+            [DESIGN] {{task_prompt}}
             Exit check: every focus group scores >= 9 (overengineering < 3), zero open BLOCKING findings.
             Read brief.md and locked-decisions.md first.
             your-api: model changes ship as their own PR, holding only the models and their migration. Give that PR no test rows and no e2e; the next PR tests them.
