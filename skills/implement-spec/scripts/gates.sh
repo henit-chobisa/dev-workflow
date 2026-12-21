@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
-# gates.sh [--changed BASE [--select]] [--only a,b] [--skip a,b] [--logdir DIR] [REPO]
+# gates.sh [--changed BASE [--select]] [--tests "FILE..."] [--tip] [--only a,b] [--skip a,b] [--logdir DIR] [REPO]
+# Speed (owner, 2026-12-21: a hung test, not the suite, ate most of each 28-minute run):
+#   every pytest test has a time limit (GATES_TEST_TIMEOUT, default 120 s), so a hang fails as one named row;
+#   mid-build runs stop after GATES_MAXFAIL failures (default 10); --tip runs everything to the end;
+#   --tests "FILE..." (your-app) runs only those test files: the task's rows and the tests it changed (staged widening);
+#   pytest workers scale with the run: ceil(tests / GATES_TESTS_PER_WORKER (300)), 2 at least, GATES_MAX_WORKERS (8) at most.
 # Runs a repo's tip gates by exit code. One line per gate: `name PASS|FAIL (log)`; on FAIL, the first 15 relevant
 # lines. Exit 1 if any gate failed. Go CLI gates: build build-windows vet test gofumpt lint acceptance.
 # your-api (has apps/api/manage.py), the same commands as CI: ruff-check (whole apps/api, latest ruff) django-check
@@ -10,10 +15,20 @@
 # dropped `may` tests, each {id, why}) is applied if present; pytest runs the listed ids with --testmon-noselect and
 # vitest the listed files. An unmapped file or a fullSuite flag runs that side as without --select.
 set -u
-BASE=""; ONLY=""; SKIP=""; LOG=""; REPO=""; SELECT=""
+BASE=""; ONLY=""; SKIP=""; LOG=""; REPO=""; SELECT=""; ONLYTESTS=""; TIP=""
 while [ $# -gt 0 ]; do case "$1" in
   --changed) BASE=$2; shift 2;; --only) ONLY=$2; shift 2;; --skip) SKIP=$2; shift 2;;
-  --logdir) LOG=$2; shift 2;; --select) SELECT=1; shift;; *) REPO=$1; shift;; esac; done
+  --logdir) LOG=$2; shift 2;; --select) SELECT=1; shift;; --tests) ONLYTESTS=$2; shift 2;; --tip) TIP=1; shift;;
+  *) REPO=$1; shift;; esac; done
+PYLIM="--timeout=${GATES_TEST_TIMEOUT:-120}"
+[ -z "$TIP" ] && PYLIM="$PYLIM --maxfail=${GATES_MAXFAIL:-10}"
+# workers N: how many xdist workers a run of N tests gets.
+workers() { [ "${1:-0}" -le 0 ] && { echo "${GATES_MAX_WORKERS:-8}"; return; }  # unknown count: all workers
+  local n=$(( (${1:-0} + ${GATES_TESTS_PER_WORKER:-300} - 1) / ${GATES_TESTS_PER_WORKER:-300} ))
+  [ "$n" -lt 2 ] && n=2; [ "$n" -gt "${GATES_MAX_WORKERS:-8}" ] && n=${GATES_MAX_WORKERS:-8}; echo "$n"; }
+# count_tests "PYTEST COMMAND": tests it would run (collection only; 0 when it cannot tell).
+# (with -qq pytest prints "path.py: N" per file; with -q, one "path::test" line per test)
+count_tests() { sh -c "cd backend && $1 --collect-only -q" 2>/dev/null | awk '/\.py: [0-9]+$/ {s += $NF} /::/ {s++} END {print s+0}'; }
 SELPY="$(cd "$(dirname "$0")" && pwd -P)/select_tests.py"
 REPO=$(cd "${REPO:-.}" && pwd -P) || exit 2
 LOG=${LOG:-$(mktemp -d "${TMPDIR:-/tmp}/gates.XXXXXX")}; mkdir -p "$LOG"
@@ -165,13 +180,22 @@ for b in ("artifacts", "snapshots", "skills"):
       [ -n "$SELECT" ] && pick backend
       if [ -n "$SELECT" ] && ! full backend; then
         if [ -s "$LOG/backend-ids.txt" ]; then
-          run pytest "$RE_PY" sh -c "cd backend && TESTMON_DATAFILE='$TM' uv run --with pytest-testmon pytest -p testmon --testmon-noselect -n auto --dist loadgroup -q -m 'not frames' \$(cat '$LOG/backend-ids.txt')"
+          W=$(workers "$(wc -l < "$LOG/backend-ids.txt")")
+          run pytest "$RE_PY" sh -c "cd backend && TESTMON_DATAFILE='$TM' uv run --with pytest-testmon --with pytest-timeout pytest -p testmon --testmon-noselect -n $W --dist loadgroup -q $PYLIM -m 'not frames' \$(cat '$LOG/backend-ids.txt')"
         else echo "pytest SKIP (the selection holds no pytest test)"; fi
       else
-      run pytest "$RE_PY" sh -c "cd backend && TESTMON_DATAFILE='$TM' uv run --with pytest-testmon pytest -p testmon --testmon --testmon-forceselect -n auto --dist loadgroup -q $SUITES"
+      if [ -n "$ONLYTESTS" ]; then
+        NT=$(count_tests "uv run --with pytest-timeout pytest -q -m 'not frames' $ONLYTESTS"); W=$(workers "$NT")
+        echo "pytest: --tests, $NT tests on $W workers"
+        run pytest "$RE_PY" sh -c "cd backend && uv run --with pytest-timeout pytest -n $W --dist loadgroup -q $PYLIM -m 'not frames' $ONLYTESTS"
+      else
+        NT=$(count_tests "TESTMON_DATAFILE='$TM' uv run --with pytest-testmon pytest -p testmon --testmon --testmon-forceselect $SUITES")
+        W=$(workers "$NT"); echo "pytest: $NT affected tests on $W workers"
+        run pytest "$RE_PY" sh -c "cd backend && TESTMON_DATAFILE='$TM' uv run --with pytest-testmon --with pytest-timeout pytest -p testmon --testmon --testmon-forceselect -n $W --dist loadgroup -q $PYLIM $SUITES"
+      fi
       fi
     else
-      run pytest "$RE_PY" sh -c "cd backend && uv run pytest -n auto --dist loadgroup -q $SUITES"
+      run pytest "$RE_PY" sh -c "cd backend && uv run --with pytest-timeout pytest -n ${GATES_MAX_WORKERS:-8} --dist loadgroup -q $PYLIM $SUITES"
     fi
   fi
   if touched '^(web/|packages/)'; then
