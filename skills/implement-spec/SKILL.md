@@ -9,7 +9,7 @@ The juried spec is the contract: core.md plus one file per task (create-spec). N
 that passed its three-juror Opus jury (owner, 2026-11-17; layout 2026-12-20).
 
 The loop (owner, 2026-11-17): **build → tip gates → real-server e2e → PR → lovelace-review → fix → … until READY.**
-Before the PR goes to LoveLace, two blind passes run in parallel: a Haiku agent checks the fixed rule list
+In the REVIEW step, never in Build (owner, 2026-12-21: "Why do we need that in build man?"), before the first LoveLace ask, two blind passes run in parallel: a Haiku agent checks the fixed rule list
 (`RULES.md` beside this file) and a fresh Opus agent does the judgment pass (`PREREVIEW.md`); the builder fixes
 what they prove. No other code jury, row jury or probes.
 Nobody runs mutation testing.
