@@ -89,7 +89,9 @@ named by its id, in `<case-or-feature>.probe.mjs` files in the card's folder (fr
 `probes/example.probe.mjs.txt`; `lib.mjs` gives a signed-in `page`, `api`, `settle` and `shot`), each test making its own
 task (`seedTask({kind, title})` makes a SETTLED task with a ready HTML or markdown artifact, no model and no computer:
 every probe about the UI or about what reaches the next turn starts from it; only a probe about the agent's own answer
-waits on a real turn, and it is skipped with a note when computerd is down), then runs them all headless with `verify-app/scripts/probes --run <id> <folder>` (5 workers). A fix is
+waits on a real turn. Real turns, computerd and the device driver are OFF unless the spec's case says it needs the
+agent's own answer or the owner asks (owner, 2026-12-21: "we completely eliminate the variables and chances of
+failure"); then launch with VP_REAL_TURNS=1), then runs them all headless with `verify-app/scripts/probes --run <id> <folder>` (5 workers). A fix is
 followed by a re-run of the same command, not a new manual pass. Not the repo's own e2e suite (owner: not used).
 - First check the server runs the branch's server commit (a `--noreload` server kept stale code once).
 - Run with an OAuth login AND an API key (API keys skip scope checks).
