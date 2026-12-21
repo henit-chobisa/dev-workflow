@@ -8,10 +8,10 @@ import asyncio, os, sys, time, uuid
 
 from computerd import Computerd  # the SDK the worker itself uses (ai/frames/computerd_driver.py)
 
-URL = os.environ.get("PRISMOID_WORKER_COMPUTERD_URL", "")
-KEY = os.environ.get("PRISMOID_WORKER_COMPUTERD_API_KEY", "")
-TEMPLATE = os.environ.get("PRISMOID_WORKER_COMPUTERD_TEMPLATE", "your-app")
-CLASS = os.environ.get("PRISMOID_WORKER_COMPUTERD_CLASS", "c2.4g")
+URL = os.environ.get("APP_WORKER_COMPUTERD_URL", "")
+KEY = os.environ.get("APP_WORKER_COMPUTERD_API_KEY", "")
+TEMPLATE = os.environ.get("APP_WORKER_COMPUTERD_TEMPLATE", "your-app")
+CLASS = os.environ.get("APP_WORKER_COMPUTERD_CLASS", "c2.4g")
 
 
 async def once(n: int) -> str | None:
@@ -40,7 +40,7 @@ async def once(n: int) -> str | None:
 
 async def main() -> int:
     if not URL or not KEY:
-        print("computer-check: PRISMOID_WORKER_COMPUTERD_URL or _API_KEY is not set", file=sys.stderr)
+        print("computer-check: APP_WORKER_COMPUTERD_URL or _API_KEY is not set", file=sys.stderr)
         return 1
     for n in (1, 2):
         why = await once(n)
