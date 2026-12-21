@@ -1,0 +1,21 @@
+#!/bin/zsh
+# kandev-send <task_id> <session_id> <message file> : deliver a message to a Kandev session NOW. Never queues
+# (owner, 2026-12-21: "NEVER QUEUE MESSAGES ... NO AGENT EVER QUEUE A MESSAGE"). If the agent is busy, its current
+# turn is cut (agent.cancel_turn), then the message goes in. Agents inside Kandev use message_task_kandev with
+# delivery_mode "interrupt" for the same thing.
+set -u
+task=$1; session=$2; file=$3
+dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
+python3 -c 'import json,sys; print(json.dumps({"task_id":sys.argv[1],"session_id":sys.argv[2],"content":open(sys.argv[3]).read()}))' "$task" "$session" "$file" > "$dir/add.json"
+send() { node ~/.claude/bin/kandev-ws.mjs message.add "$dir/add.json"; }
+out=$(send)
+if print -r -- "$out" | grep -q "currently processing"; then
+  turn=$(sqlite3 -readonly ~/.kandev/data/kandev.db "select turn_id from task_session_messages where task_session_id='$session' order by created_at desc limit 1")
+  printf '{"session_id":"%s","expected_turn_id":"%s"}' "$session" "$turn" > "$dir/cut.json"
+  node ~/.claude/bin/kandev-ws.mjs agent.cancel_turn "$dir/cut.json" >/dev/null
+  for i in {1..15}; do
+    out=$(send); print -r -- "$out" | grep -q "currently processing" || break; sleep 2
+  done
+fi
+print -r -- "$out" | cut -c1-200
+print -r -- "$out" | grep -q '^response' || exit 1

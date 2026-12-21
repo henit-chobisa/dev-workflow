@@ -19,7 +19,7 @@ the Kandev workflow prompts and the skills in `~/.claude/skills/`; read the skil
 - For a feature: the owner's yes on the approach, a spec, and its jury (one round of three jurors, then a closed check
   on the fixes; no BLOCKING open). Never
   build a feature from an approach alone. Never call a step done because it "seems fine" or to save time.
-- Tip gates, real-server e2e, and LoveLace review to READY on every work PR, every round (an API
+- Tip gates, real-server e2e, and LoveLace review to READY on every work PR, every round (a Plane
   models PR: see implement-spec). The owner's own repos (henit-chobisa/*) push to main, no LoveLace.
 - A failing row before every fix; every fix revert-checked (implement-spec
   `scripts/revert_check.py`, or a hand revert; no mutation tools). Before any LoveLace ask, the blind pre-review
@@ -56,7 +56,7 @@ the Kandev workflow prompts and the skills in `~/.claude/skills/`; read the skil
 
 ## Gates and servers
 - Affected tests only, never a full suite locally (owner, 2026-12-09, after a crash): `~/.claude/bin/heavy ~/.claude/skills/implement-spec/scripts/gates.sh --changed <base> <repo>`.
-  Full suites run in CI. Every heavy job goes through `~/.claude/bin/heavy`, one at a time.
+  Full suites run in CI. Every build, lint or test job goes through `~/.claude/bin/heavy`: only test runs and e2e wait for the one-at-a-time lock; lint, type checks and formatting run at once (owner, 2026-12-21).
 - your-api hand runs: pytest `--reuse-db`, never `--create-db`.
 - Never reset or restart the shared :8765 server without the owner. Never forge license grants or fake the flag
   server. Never print env files, keys or tokens.
@@ -72,6 +72,9 @@ the Kandev workflow prompts and the skills in `~/.claude/skills/`; read the skil
 - A PR is number, title and link.
 - Short and direct; tables over prose. Number the decisions, each with a pick and its cost. Ask one question at a
   time, only when the answer changes what you do.
+- NEVER queue a message to an agent (owner, 2026-12-21: "NO AGENT EVER QUEUE A MESSAGE"). Inside Kandev:
+  message_task_kandev with delivery_mode "interrupt". Outside: `~/.claude/bin/kandev-send <task> <session> <file>`,
+  which cuts a busy agent's turn and delivers at once. Never `message.queue.add`, "queued" or "steer".
 - Agents push their own branches without asking (owner, 2026-12-16). PR titles `[TICKET-xxxx] type(scope): …` when a work
   item exists, else `type(scope): …`; no work-item refs in the body; plain English bodies kept true at every push.
 - After each run, fold general lessons into the skills and memory.
