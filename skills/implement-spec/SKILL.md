@@ -97,6 +97,8 @@ last task, a Sonnet runner (never the builder) runs every system case plus the l
   `--stack` above the base PR) must say READY: CI green, head = what you tested, mergeable, no open thread, no junk,
   a true body.
 - Push only with the owner's go-ahead; rewritten branches use `--force-with-lease=<branch>:<last pushed sha>`.
+- Screenshots: when the e2e has them, `scripts/pr_screenshots.sh <repo> <pr> <pngs>` puts them on the repo's never-merged
+  `pr-screenshots` branch and prints image lines for '## Screenshots' in the body (owner, 2026-12-21).
 - Then: outside-review.
 
 ## Do not repeat
