@@ -59,6 +59,7 @@ Also: is each task a live slice, in a sound order; do the Interfaces shapes work
 - PR reviewer: what would review flag? A helper that already exists and is duplicated, an existing pattern not
   followed, a sibling path missed, a Don't that is missing; every caller of a changed seam, and every
   sibling door that needs the same guard.
+- Propel: a task that plans its own control where @your-org/propel has one is BLOCKING; name the component.
 - Test engineer: can every case row be written as a test through the real wiring, as worded? Can each E case run on
   the real server?
 
@@ -82,5 +83,7 @@ broke something, and the long tail never ends on a big change.
 2. A fix that does not hold, or breaks something, is fixed again and closed-checked again, at most twice. After
    that, send the Lead the open items.
 3. Pass: no BLOCKING finding open and the closed check says every fix holds. The scores are recorded, not gated.
+   spec-review.md's first line then reads `Verdict: PASS (no BLOCKING open, closed check passed)`, or `Verdict: LEAD
+   WAIVER (<the Lead's words>)`. Build starts only after one of them.
 4. Record every round-1 finding in spec-review.md, so the Lead can later compare them with what the builder, the
    pre-review and LoveLace found (did a missed bug cost us?).

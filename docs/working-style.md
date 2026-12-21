@@ -15,11 +15,14 @@ the Kandev workflow prompts and the skills in `~/.claude/skills/`; read the skil
 - No N+1: reads are a fixed number of list calls; add a server list route instead of per-object calls.
 - API v2 writable fields: only fields the web app takes from user input; cite the app line. `sort_order` never.
 
+## UI
+- PROPEL FIRST (MUST, owner, 2026-12-21: "if there is a component in propel, we always use it before creating it again"): any UI element in a web app that depends on @your-org/propel (your apps) uses the Propel component when Propel has one (button, dialog, menu, popover, radio, radio-group-field, select, switch, tabs, toast, tooltip, input, checkbox, table, badge, pill and the rest in node_modules/@your-org/propel/dist/components). Before writing a component, list that folder; a hand-built control that Propel already has is a bug, not a style choice.
+
 ## Never skipped
 - For a feature: the owner's yes on the approach, a spec, and its jury (one round of three jurors, then a closed check
   on the fixes; no BLOCKING open). Never
   build a feature from an approach alone. Never call a step done because it "seems fine" or to save time.
-- Tip gates, real-server e2e, and LoveLace review to READY on every work PR, every round (a Plane
+- Tip gates, real-server e2e, and LoveLace review to READY on every Plane and your app PR, every round (a Plane
   models PR: see implement-spec). The owner's own repos (henit-chobisa/*) push to main, no LoveLace.
 - A failing row before every fix; every fix revert-checked (implement-spec
   `scripts/revert_check.py`, or a hand revert; no mutation tools). Before any LoveLace ask, the blind pre-review
@@ -75,6 +78,6 @@ the Kandev workflow prompts and the skills in `~/.claude/skills/`; read the skil
 - NEVER queue a message to an agent (owner, 2026-12-21: "NO AGENT EVER QUEUE A MESSAGE"). Inside Kandev:
   message_task_kandev with delivery_mode "interrupt". Outside: `~/.claude/bin/kandev-send <task> <session> <file>`,
   which cuts a busy agent's turn and delivers at once. Never `message.queue.add`, "queued" or "steer".
-- Agents push their own branches without asking (owner, 2026-12-16). PR titles `[TICKET-xxxx] type(scope): …` when a work
+- Agents push their own branches without asking (owner, 2026-12-16). PR titles `[TICKET-xxxx] type(scope): …` when a Plane work
   item exists, else `type(scope): …`; no work-item refs in the body; plain English bodies kept true at every push.
 - After each run, fold general lessons into the skills and memory.

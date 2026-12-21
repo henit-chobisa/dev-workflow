@@ -29,6 +29,8 @@ own folder and would start without them (2026-12-21: new Leads had 0 of the 17 l
   the owner, read its screenshots side by side with the mock yourself. Juries judge correctness, not the look. Owner,
   2026-12-21, on the artifacts UI: "sooo fucking ugly ... I can't show this to my leads".
 
+- PROPEL FIRST (MUST, owner, 2026-12-21: "if there is a component in propel, we always use it before creating it again"): any UI element in a web app that depends on @your-org/propel (your apps) uses the Propel component when Propel has one (button, dialog, menu, popover, radio, radio-group-field, select, switch, tabs, toast, tooltip, input, checkbox, table, badge, pill and the rest in node_modules/@your-org/propel/dist/components). Before writing a component, list that folder; a hand-built control that Propel already has is a bug, not a style choice.
+
 ## Work and cost
 - One card at a time for a feature area unless the owner asks for more; design (a local HTML mock) first.
 - Web research fan-outs run on Haiku; Opus for synthesis, juries and builders. Owner, 2026-12-17: "Spawn haikus for

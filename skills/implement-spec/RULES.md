@@ -63,3 +63,6 @@ Write `<OUT>`: one line per break, most important first:
 `<rule> · file:line · what breaks it (one sentence) · smallest fix`
 Then one line per rule with no break: `<rule> · clean`.
 Reply with one line: the path and the count of breaks.
+R15 Propel first (MUST): a new web component, or raw HTML control (<button>, <input type=radio>, <select>, a
+    hand-made dialog, menu, popover or toggle), where the design system (@your-org/propel) has one in dist/components.
+    Name the component to use. Always a break, never a nit.
