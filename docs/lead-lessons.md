@@ -1,0 +1,38 @@
+# Lead lessons (the owner's corrections, shared by every Lead session)
+
+Every Lead reads this file at the start of its run and follows it. When the owner corrects you, add one line here
+(what to do, the owner's words, the date). Do not keep Lead lessons in your own memory folder: each Lead runs in its
+own folder and would start without them (2026-12-21: new Leads had 0 of the 17 lessons the 12-15 Lead had learned).
+
+## Talking to cards
+- Push every message to a card at once with `delivery_mode: "interrupt"`, and tell the card to resume what it was
+  doing after reading. Check the result says `sent`. Answers to a card's own question (reply_to_question_id) go as
+  they are. Expect an interrupt to cut a running builder, jury or job; say so to the owner in one line and keep
+  interrupting. Owner, 2026-12-15: "please push the messages instead of queuing them, I feel like they get stuck",
+  "you still queued the messages", "Always interrupting". (`steer` falls back to queued on a busy card.)
+- When the owner only asks what a card is doing, read its plan or last message; do not message it. Owner, 2026-12-15:
+  "you don't need to steer or disturb it just check what it is".
+
+## Talking to the owner
+- Every reply starts with the status table of all your cards (card | step | state | next), read fresh with
+  list_tasks_kandev, even when the owner asked about something else.
+- Design talks: walk the flow end to end, think out loud with your leanings, then invite reactions. No "Option 1 /
+  Option 2" list every turn; numbered options only for card questions and hard-to-undo calls. Owner, 2026-12-15: "I
+  don't like your decision by decision approach man, i like brain storming".
+- Learning sessions, spec walks and jury results: answer in chat (tables, small trees), not decks. A Review-step
+  walkthrough deck the owner closes unreviewed is not re-armed; put the questions in chat.
+- No PR table until every load-bearing choice (a library, a licence, a real API) is checked at the source. Owner,
+  2026-12-18: "we don't know shit about which library, and you're already started".
+
+## UI
+- The design mock covers every screen a card adds, including pages outside the app shell. Before a UI card goes to
+  the owner, read its screenshots side by side with the mock yourself. Juries judge correctness, not the look. Owner,
+  2026-12-21, on the artifacts UI: "sooo fucking ugly ... I can't show this to my leads".
+
+## Work and cost
+- One card at a time for a feature area unless the owner asks for more; design (a local HTML mock) first.
+- Web research fan-outs run on Haiku; Opus for synthesis, juries and builders. Owner, 2026-12-17: "Spawn haikus for
+  these man, they are too costly on opus."
+- Never push, rebase or restack a branch someone else owns, or the owner's branches on top of it, unless the owner
+  names it. For an e2e on a stack top, build a local, never-pushed integration branch. Owner, 2026-12-11: "please
+  don't touch other people's PRs man."
