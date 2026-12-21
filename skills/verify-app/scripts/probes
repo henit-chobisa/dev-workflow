@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Run the probe cases as Playwright tests, headless, five at once (owner, 2026-12-21).
+# Usage (from the worktree, after launch.sh): scripts/probes [--run ID] <folder with *.probe.mjs>
+# The probe files live in the card's folder; this copies them with lib.mjs and the config into
+# web/.probes/ (git-excluded, never committed) and runs them. Results: $EVID/probes/{probes.json,*.png}.
+set -euo pipefail
+. "$(dirname "$0")/lib.sh"
+ID=""; if [ "${1:-}" = "--run" ]; then ID="$2"; shift 2; fi
+SRC="${1:?usage: probes [--run ID] <folder with *.probe.mjs>}"
+vp_load "$ID"
+P="$HOME/.claude/skills/verify-app/probes"; DEST="$VP_ROOT/web/.probes"
+grep -qxF "web/.probes/" "$VP_ROOT/.git/info/exclude" 2>/dev/null || echo "web/.probes/" >>"$(git -C "$VP_ROOT" rev-parse --git-path info/exclude)"
+rm -rf "$DEST"; mkdir -p "$DEST"; cp "$P/playwright.config.mjs" "$P/lib.mjs" "$DEST/"; cp "$SRC"/*.probe.mjs "$DEST/"
+export VP_RUN_DIR="$RUN" VP_EVID="$EVID/probes"; mkdir -p "$VP_EVID"
+cd "$VP_ROOT/web" && exec node_modules/.bin/playwright test -c .probes/playwright.config.mjs "${@:2}"

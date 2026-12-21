@@ -1,0 +1,10 @@
+// Copy to <case>.probe.mjs. One test() per probe case, named by its id. Each makes its own task.
+import { test, expect, api, settle, shot } from "./lib.mjs";
+
+test("E1 the edit reaches the agent and a new version lands", async ({ page }) => {
+  const { data: task } = await api("/tasks", { method: "POST", body: { goal: "Make a one-page HTML note titled Team offsite plan", budget_usd: 1 } });
+  await settle(task.id);
+  await page.goto(`/tasks/${task.id}`);
+  // ...drive the UI with role/text locators, then assert what the person sees...
+  await shot(page, "E1-after");
+});

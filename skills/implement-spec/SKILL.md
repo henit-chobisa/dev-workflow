@@ -83,9 +83,12 @@ PROBES ONLY, FIVE AT ONCE (owner, 2026-12-21: "Only run the probes and start eve
 bucket of 5 cases at once"). The real server runs only the system cases whose `settled by` is `probe`; `code` cases are
 proven by their locked tests in the gates, and `Lead`/`owner` cases by the screenshots taken during the probe runs.
 Per task, the builder runs that task's 'E after' probe cases as its live check (one stack kept up across tasks). After
-the last task, a Sonnet runner (never the builder) runs every probe case: in buckets of 5, starting all 5 cases' tasks
-first, then waiting on them together with `~/.claude/skills/verify-app/scripts/wait-task --timeout 300 ID...`
-(never a hand-written polling loop), then the next bucket.
+the last task, a Sonnet runner (never the builder) runs every probe case AS PLAYWRIGHT TESTS, never by hand (owner,
+2026-12-21: "127 commands and the model is manually driving the e2e is bad"): it writes one `test()` per probe case,
+named by its id, in `<case-or-feature>.probe.mjs` files in the card's folder (from verify-app
+`probes/example.probe.mjs.txt`; `lib.mjs` gives a signed-in `page`, `api`, `settle` and `shot`), each test making its own
+task, then runs them all headless with `verify-app/scripts/probes --run <id> <folder>` (5 workers). A fix is
+followed by a re-run of the same command, not a new manual pass. Not the repo's own e2e suite (owner: not used).
 - First check the server runs the branch's server commit (a `--noreload` server kept stale code once).
 - Run with an OAuth login AND an API key (API keys skip scope checks).
 - Shared server: own projects with a team prefix; never reset or restart it without the owner.

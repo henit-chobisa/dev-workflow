@@ -33,6 +33,12 @@ while left:
     if not left: break
     if time.time() - start >= a.timeout:
         for t in left: print(json.dumps({"id": t, "status": "timeout:" + status(t), "seconds": a.timeout}))
+        # Where did it hang? The run's worker log, machine lines only (GOTCHAS.md: computerd).
+        log = os.path.expanduser(f"~/.your-app-verify/run-{a.run}/logs/worker.log") if a.run else ""
+        if log and os.path.exists(log):
+            keys = ("computerd", "machine", "acquire", "boot", "wake", "quota", "template", "error")
+            lines = [l.rstrip() for l in open(log, errors="replace") if any(k in l.lower() for k in keys)]
+            for l in lines[-8:]: print("worker:", l[:220], file=sys.stderr)
         rc = 1; break
     time.sleep(3)
 sys.exit(rc)
