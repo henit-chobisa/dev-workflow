@@ -76,6 +76,9 @@ read it, and drop only `tier: may` tests: write `D/selection.json` as `{"drop": 
 reason per drop (no reason = kept; `must` is never dropped). Then run gates with the same `--logdir`. Tip gates stay as
 above, without `--select`.
 
+## 2a. Tip failures: ask CI first
+LOCAL FAILURES, ASK CI (owner, 2026-12-21: "Can't it check the CI, for the failing tests already?"): when the tip gates show test failures, run `~/.claude/skills/implement-spec/scripts/base-ci.sh <worktree> <base> <failed test ids>` first (seconds, no lock). LOCAL-ONLY = the base commit's CI ran green and the PR did not touch the test: a failure of this Mac, not of the PR; do not investigate or re-run it on the base, name it in one report line, and let the PR's own CI decide. Only OURS failures are worked on.
+
 ## 2b. No mutation testing (owner, 2026-11-27: it filled the build cache). A hand revert of the guarded line proves a row.
 
 ## 2c. UI is exact, by the builder
