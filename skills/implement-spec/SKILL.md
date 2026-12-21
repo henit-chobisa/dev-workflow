@@ -64,7 +64,7 @@ Brief = the spec path + CLAUDE.md/CONTRIBUTING.md + these rules:
 Owner, 2026-12-09, after the Mac crashed: never run a full suite locally. Run
 `~/.claude/bin/heavy scripts/gates.sh --changed BASE --tip REPO` at the tip; while building a task, `--tests "FILES"` in place of `--tip`
 (the task's test files and the tests it changed). Every test has a 120 s limit (GATES_TEST_TIMEOUT); mid-build runs stop
-after 10 failures (GATES_MAXFAIL); workers scale with the run (2 to 8). Always `--changed`: one line
+after 10 failures (GATES_MAXFAIL); pytest runs on 8 workers (GATES_WORKERS). Always `--changed`: one line
 per gate, exit code is the verdict, first 15 lines of a failure only. Go: build (+ windows), vet, test -race and
 golangci-lint on the changed packages, gofumpt. your-api: pytest on the PR's changed tests (`--reuse-db`, never
 --create-db), ruff over `apps/api`. your app: pytest-testmon affected tests, `vitest --changed`. CI is the full run;
