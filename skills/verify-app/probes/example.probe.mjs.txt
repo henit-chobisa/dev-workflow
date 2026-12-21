@@ -1,10 +1,20 @@
 // Copy to <case>.probe.mjs. One test() per probe case, named by its id. Each makes its own task.
-import { test, expect, api, settle, shot } from "./lib.mjs";
+import { test, expect, api, seedTask, settle, shot } from "./lib.mjs";
 
-test("E1 the edit reaches the agent and a new version lands", async ({ page }) => {
-  const { data: task } = await api("/tasks", { method: "POST", body: { goal: "Make a one-page HTML note titled Team offsite plan", budget_usd: 1 } });
-  await settle(task.id);
-  await page.goto(`/tasks/${task.id}`);
-  // ...drive the UI with role/text locators, then assert what the person sees...
-  await shot(page, "E1-after");
+// Most probes: start from a seeded, settled task (no model, no computer), act in the UI, check what the
+// person sees and what the API stored for the next turn.
+test("E1 the edit reaches the next turn", async ({ page }) => {
+  const { task_id } = await seedTask({ kind: "html", title: "Team offsite plan" });
+  await page.goto(`/tasks/${task_id}`);
+  // ...pick, type, send with role/text locators...
+  // then check the stored turn carries the edit, e.g. the task's events or the follow-up response
+  await shot(page, "E1-sent");
+});
+
+// Only a probe about the agent's own answer waits on a real turn (needs a working computerd for pages).
+test("E9 the agent answers the edit with a new version", async ({ page }) => {
+  test.skip(process.env.VP_REAL_TURNS !== "1", "real turns off: computerd or the model is not available");
+  const { task_id } = await seedTask({ kind: "markdown", title: "Offsite notes" });
+  // ...send a follow-up...
+  await settle(task_id, { newTurn: true });
 });
