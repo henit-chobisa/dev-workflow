@@ -78,6 +78,9 @@ above, without `--select`.
 
 ## 2b. No mutation testing (owner, 2026-11-27: it filled the build cache). A hand revert of the guarded line proves a row.
 
+## 2c. UI is exact, by the builder
+UI EXACT, BY THE BUILDER (owner, 2026-12-21: "The builder's job is to make the UI exact"): whoever writes UI code screenshots it while building, never blind. For each state the prototype shows, write a probe (verify-app probes: seedTask, shot) and read your shot side by side with the prototype's shot of the same state (or the published prototype artifact the owner approved) before the task is done; fix every difference in layout, colour, size, spacing and text. A brief to a sub-builder never says screenshots are someone else's job. The Lead does not redo this comparison.
+
 ## 3. Real-server e2e
 PROBES ONLY, FIVE AT ONCE (owner, 2026-12-21: "Only run the probes and start everything in parallel, like maybe
 bucket of 5 cases at once"). The real server runs only the system cases whose `settled by` is `probe`; `code` cases are

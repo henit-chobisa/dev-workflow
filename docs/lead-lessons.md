@@ -27,9 +27,10 @@ own folder and would start without them (2026-12-21: new Leads had 0 of the 17 l
 ## UI
 - Before handing the owner a try-it link, drive every state of the new UI once (not only the first) and compare each with the mock; the owner found the suggest box looked off after the Lead checked only the hover. Owner, 2026-12-21: "the popover is going to need tuning".
 - When the owner says they attached a recording and nothing reached you, look for it on ~/Desktop (folder names may be misspelled, e.g. "Perpexity Artifact Playground") before asking. Owner, 2026-12-21: "For perplexity check ~/Desktop/Perplexity Artifact Playground."
-- The design mock covers every screen a card adds, including pages outside the app shell. Before a UI card goes to
-  the owner, read its screenshots side by side with the mock yourself. Juries judge correctness, not the look. Owner,
-  2026-12-21, on the artifacts UI: "sooo fucking ugly ... I can't show this to my leads".
+- The design mock covers every screen a card adds, including pages outside the app shell. Hand the card the exact
+  prototype version the owner approved (the published artifact, not a stale local copy). The BUILDER makes the UI exact
+  and compares its own screenshots with the prototype while building; the Lead does not redo that comparison (owner,
+  2026-12-21: "if builder is doing it, let the builder do it, not the lead"). Juries judge correctness, not the look.
 
 - PROPEL FIRST (MUST, owner, 2026-12-21: "if there is a component in propel, we always use it before creating it again"): any UI element in a web app that depends on @your-org/propel (Plane, your app) uses the Propel component when Propel has one (button, dialog, menu, popover, radio, radio-group-field, select, switch, tabs, toast, tooltip, input, checkbox, table, badge, pill and the rest in node_modules/@your-org/propel/dist/components). Before writing a component, list that folder; a hand-built control that Propel already has is a bug, not a style choice.
 

@@ -11,7 +11,7 @@ export default defineConfig({
   fullyParallel: true, workers: Number(process.env.VP_WORKERS ?? 5),   // owner: five cases at once
   timeout: 300_000, expect: { timeout: 20_000 },                         // a probe waits on a real model turn
   retries: 0, reporter: [["list"], ["json", { outputFile: join(process.env.VP_EVID, "probes.json") }]],
-  outputDir: join(process.env.VP_EVID, "artifacts"),
+  outputDir: join(process.env.VP_EVID, `artifacts-${process.env.VP_RUN_TAG ?? "x"}`),
   use: { baseURL: S.WEB_URL, headless: true, viewport: { width: 1440, height: 900 },
          screenshot: "only-on-failure", trace: "retain-on-failure" },
 });
