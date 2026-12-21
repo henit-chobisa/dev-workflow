@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Wait until each named task settles (delivered, failed, cancelled, or waiting on a person).
+
+Usage: scripts/wait-task [--run ID] [--timeout SECONDS] [--new-turn] TASK_ID...
+  --new-turn  the task was just followed up or steered: first wait (up to 30 s) for it to leave its
+              settled state, so the old turn's "delivered" is not taken for the new turn's.
+Start every probe task first, then wait once: all tasks are polled together.
+Prints one JSON line per task: {"id", "status", "seconds"}. Exit 0 = all settled, 1 = a timeout.
+"""
+import argparse, json, os, subprocess, sys, time
+
+SETTLED = {"delivered", "failed", "cancelled", "waiting"}
+p = argparse.ArgumentParser()
+p.add_argument("--run"); p.add_argument("--timeout", type=int, default=240)
+p.add_argument("--new-turn", action="store_true"); p.add_argument("ids", nargs="+")
+a = p.parse_args()
+PM = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "pm")] + (["--run", a.run] if a.run else [])
+
+def status(tid):
+    r = subprocess.run(PM + ["tasks", "show", tid, "--json"], capture_output=True, text=True)
+    try: return json.loads(r.stdout).get("status", "")
+    except ValueError: return ""
+
+start = time.time()
+if a.new_turn:
+    while time.time() - start < 30 and any(status(t) in SETTLED for t in a.ids): time.sleep(1)
+left, rc = list(a.ids), 0
+while left:
+    for t in list(left):
+        s = status(t)
+        if s in SETTLED:
+            print(json.dumps({"id": t, "status": s, "seconds": round(time.time() - start)}), flush=True); left.remove(t)
+    if not left: break
+    if time.time() - start >= a.timeout:
+        for t in left: print(json.dumps({"id": t, "status": "timeout:" + status(t), "seconds": a.timeout}))
+        rc = 1; break
+    time.sleep(3)
+sys.exit(rc)
