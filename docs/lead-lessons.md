@@ -25,13 +25,19 @@ own folder and would start without them (2026-12-21: new Leads had 0 of the 17 l
   2026-12-18: "we don't know shit about which library, and you're already started".
 
 ## UI
+- Before handing the owner a try-it link, drive every state of the new UI once (not only the first) and compare each with the mock; the owner found the suggest box looked off after the Lead checked only the hover. Owner, 2026-12-21: "the popover is going to need tuning".
+- When the owner says they attached a recording and nothing reached you, look for it on ~/Desktop (folder names may be misspelled, e.g. "Perpexity Artifact Playground") before asking. Owner, 2026-12-21: "For perplexity check ~/Desktop/Perplexity Artifact Playground."
 - The design mock covers every screen a card adds, including pages outside the app shell. Before a UI card goes to
   the owner, read its screenshots side by side with the mock yourself. Juries judge correctness, not the look. Owner,
   2026-12-21, on the artifacts UI: "sooo fucking ugly ... I can't show this to my leads".
 
-- PROPEL FIRST (MUST, owner, 2026-12-21: "if there is a component in propel, we always use it before creating it again"): any UI element in a web app that depends on @your-org/propel (your apps) uses the Propel component when Propel has one (button, dialog, menu, popover, radio, radio-group-field, select, switch, tabs, toast, tooltip, input, checkbox, table, badge, pill and the rest in node_modules/@your-org/propel/dist/components). Before writing a component, list that folder; a hand-built control that Propel already has is a bug, not a style choice.
+- PROPEL FIRST (MUST, owner, 2026-12-21: "if there is a component in propel, we always use it before creating it again"): any UI element in a web app that depends on @your-org/propel (Plane, your app) uses the Propel component when Propel has one (button, dialog, menu, popover, radio, radio-group-field, select, switch, tabs, toast, tooltip, input, checkbox, table, badge, pill and the rest in node_modules/@your-org/propel/dist/components). Before writing a component, list that folder; a hand-built control that Propel already has is a bug, not a style choice.
 
 ## Work and cost
+- E2E is fake-first (owner, 2026-12-21: "we completely eliminate the variables and chances of failure"): probes are
+  Playwright tests the card writes once and runs headless with verify-app scripts/probes, starting from
+  seedTask() (a settled task with a ready artifact, no model, no computer). No computerd or device driver unless a
+  spec case needs the agent's own answer or the owner asks (VP_REAL_TURNS=1). Never ask a card to drive e2e by hand.
 - One card at a time for a feature area unless the owner asks for more; design (a local HTML mock) first.
 - Web research fan-outs run on Haiku; Opus for synthesis, juries and builders. Owner, 2026-12-17: "Spawn haikus for
   these man, they are too costly on opus."
