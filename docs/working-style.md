@@ -39,7 +39,8 @@ the Kandev workflow prompts and the skills in `~/.claude/skills/`; read the skil
   adds a row; each message pinned once.
 - Weigh cases before handling them: a case real users seldom hit gets a Not handled line, not code (owner's post
   "The good quality slop").
-- Models (owner, 2026-12-09): Opus 5.5 for builders, fixers, spec juries and foundational calls
+- Models (owner, 2026-12-22, pilot on the next cards): Sonnet 5.6 (`claude-sonnet-5-6`) for builders and fixers; Opus 5.6
+  (`claude-opus-5-6`) for the Lead, spec juries, pre-review and polish reviewers and foundational calls. Before: Opus 5.5 for builders, fixers, spec juries and foundational calls
   (a card the owner puts in grok mode runs on Grok); Sonnet for e2e;
   Haiku for scouts and rule checks. No forks.
 - Context is the cost. Send reading and lookups to Haiku scouts and keep their answers. Later review rounds resume

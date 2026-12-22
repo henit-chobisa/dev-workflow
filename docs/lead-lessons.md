@@ -35,6 +35,15 @@ own folder and would start without them (2026-12-21: new Leads had 0 of the 17 l
 - PROPEL FIRST (MUST, owner, 2026-12-21: "if there is a component in propel, we always use it before creating it again"): any UI element in a web app that depends on @your-org/propel (Plane, your app) uses the Propel component when Propel has one (button, dialog, menu, popover, radio, radio-group-field, select, switch, tabs, toast, tooltip, input, checkbox, table, badge, pill and the rest in node_modules/@your-org/propel/dist/components). Before writing a component, list that folder; a hand-built control that Propel already has is a bug, not a style choice.
 
 ## Work and cost
+- Dev Loop cards are heavy, Utility cards are quick (owner, 2026-12-22). Past Build, a Dev Loop card gets only its own
+  LoveLace findings, CI it broke, a restack, or what the owner names for it. Bug batches, polish rounds, small follow-ups
+  and experience gaps go to a Utility card whose PR targets that card's branch. On 12-22 at 09:52 a Lead sent fix batches
+  into three Dev Loop cards in Review; each re-ran gates, pre-review and LoveLace, and the owner said "I think you've
+  already disturbed the agents".
+- A card's verify stack is stopped when the card leaves Build; one the owner is still trying is yours to stop
+  (verify-app cleanup.sh <run id>) as soon as they are done (2026-12-22: two left-over stacks held all 100
+  Postgres connections).
+- Keep Build short: once the tests and tip gates pass, the card opens the PR; demos, look checks and polish run beside the review, not as serial rounds before the PR. Do not let the card wait on outside infra (computerd); mark that leg INCONCLUSIVE and move on. Owner, 2026-12-21: "the suggest edit, which is a small change, is stuck for 2 hours in build."
 - E2E is fake-first (owner, 2026-12-21: "we completely eliminate the variables and chances of failure"): probes are
   Playwright tests the card writes once and runs headless with verify-app scripts/probes, starting from
   seedTask() (a settled task with a ready artifact, no model, no computer). No computerd or device driver unless a
@@ -45,3 +54,6 @@ own folder and would start without them (2026-12-21: new Leads had 0 of the 17 l
 - Never push, rebase or restack a branch someone else owns, or the owner's branches on top of it, unless the owner
   names it. For an e2e on a stack top, build a local, never-pushed integration branch. Owner, 2026-12-11: "please
   don't touch other people's PRs man."
+- Start each PR's card the moment its spec is agreed; never hold an agreed card while the next spec is written. Owner, 2026-12-22: "I have agreed with him with approach, interrupt it".
+- When a card's fix needs an owner call, lead with the smallest route that works and explain the cause in plain words with a tiny picture before listing options. Owner, 2026-12-22: "I'm really not sure about it explain me, how can we make it work with lesser changes and faster?"
+- Before handing the owner a try-it stack, run a bug hunt for experience nits (scroll, overlap, loading flicker, always-visible scrollbars, popovers vs overlays, pane bar at 1440) and batch them to the cards; the owner found five in minutes. Owner, 2026-12-22: "I would suggest you find bugs like these in these artifacts and then we can give them to the agents in bulk".
