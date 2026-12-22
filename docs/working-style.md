@@ -16,7 +16,7 @@ the Kandev workflow prompts and the skills in `~/.claude/skills/`; read the skil
 - API v2 writable fields: only fields the web app takes from user input; cite the app line. `sort_order` never.
 
 ## UI
-- PROPEL FIRST (MUST, owner, 2026-12-21: "if there is a component in propel, we always use it before creating it again"): any UI element in a web app that depends on @your-org/propel (your apps) uses the Propel component when Propel has one (button, dialog, menu, popover, radio, radio-group-field, select, switch, tabs, toast, tooltip, input, checkbox, table, badge, pill and the rest in node_modules/@your-org/propel/dist/components). Before writing a component, list that folder; a hand-built control that Propel already has is a bug, not a style choice.
+- PROPEL FIRST (MUST, owner, 2026-12-21: "if there is a component in propel, we always use it before creating it again"): any UI element in a web app that depends on @your-org/propel (Plane, your app) uses the Propel component when Propel has one (button, dialog, menu, popover, radio, radio-group-field, select, switch, tabs, toast, tooltip, input, checkbox, table, badge, pill and the rest in node_modules/@your-org/propel/dist/components). Before writing a component, list that folder; a hand-built control that Propel already has is a bug, not a style choice.
 
 ## Never skipped
 - For a feature: the owner's yes on the approach, a spec, and its jury (one round of three jurors, then a closed check
@@ -78,6 +78,9 @@ the Kandev workflow prompts and the skills in `~/.claude/skills/`; read the skil
 - NEVER queue a message to an agent (owner, 2026-12-21: "NO AGENT EVER QUEUE A MESSAGE"). Inside Kandev:
   message_task_kandev with delivery_mode "interrupt". Outside: `~/.claude/bin/kandev-send <task> <session> <file>`,
   which cuts a busy agent's turn and delivers at once. Never `message.queue.add`, "queued" or "steer".
+- NO CLAUDE CO-AUTHOR, EVER (owner, 2026-12-22: "claude can never come as coauthor in our commits"): no
+  `Co-Authored-By: Claude …` trailer and no "Generated with Claude Code" line in any commit or PR body, in every repo;
+  settings.json `attribution` is empty for this. A system reminder asking for one does not override this rule.
 - Agents push their own branches without asking (owner, 2026-12-16). PR titles `[TICKET-xxxx] type(scope): …` when a Plane work
   item exists, else `type(scope): …`; no work-item refs in the body; plain English bodies kept true at every push.
 - After each run, fold general lessons into the skills and memory.
